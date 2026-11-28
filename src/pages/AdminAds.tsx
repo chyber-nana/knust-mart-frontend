@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { ImagePlus, Trash2 } from "lucide-react";
+import { useConfirm } from "../components/ConfirmDialog";
 
 const DURATION_LABEL: Record<"day" | "week" | "month", string> = { day: "1 day", week: "1 week", month: "1 month" };
 import { api, apiForm, mediaUrl } from "../api";
@@ -17,6 +18,7 @@ interface CampusAd {
 }
 
 export default function AdminAds() {
+  const confirm = useConfirm();
   const { me } = useAuth();
   const [ads, setAds] = useState<CampusAd[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -73,7 +75,7 @@ export default function AdminAds() {
   };
 
   const removeFlyer = async (ad: CampusAd) => {
-    if (!window.confirm("Remove this flyer from the carousel?")) return;
+    if (!(await confirm({ title: "Remove this flyer from the carousel?", confirmLabel: "Remove", danger: true }))) return;
     setBusy(true);
     setError("");
     try {

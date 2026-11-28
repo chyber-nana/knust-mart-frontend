@@ -12,6 +12,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import LocationPicker from "../components/LocationPicker";
 import { useFlags } from "../flags";
 import MomoForm from "../components/MomoForm";
+import { useConfirm } from "../components/ConfirmDialog";
 
 function PhoneNotifications() {
   const [state, setState] = useState<PushState | null>(null);
@@ -35,6 +36,7 @@ function PhoneNotifications() {
 }
 
 export default function Settings() {
+  const confirm = useConfirm();
   const { me, logout, refresh } = useAuth();
   const flags = useFlags();
   const [location, setLocation] = useState(me?.hostel_or_business_address ?? "");
@@ -253,7 +255,7 @@ export default function Settings() {
             className="btn-danger"
             disabled={deleteBusy}
             onClick={async () => {
-              if (!window.confirm("Delete your business account? Listings will be taken down. This is blocked if you have a pending order.")) return;
+              if (!(await confirm({ title: "Delete your business account?", body: "Listings will be taken down. This is blocked if you have a pending order.", confirmLabel: "Delete", danger: true }))) return;
               setDeleteBusy(true);
               setDeleteError("");
               try {

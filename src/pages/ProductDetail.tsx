@@ -7,10 +7,12 @@ import OrderModal from "../components/OrderModal";
 import { usePageMeta } from "../seo";
 import { MessageCircle, Phone } from "lucide-react";
 import HintPicker from "../components/HintPicker";
+import { useConfirm } from "../components/ConfirmDialog";
 
 interface Detail extends Card { description: string | null; images: string[]; status: string; colors?: string[]; sizes?: string[] }
 
 export default function ProductDetail() {
+  const confirm = useConfirm();
   const { id } = useParams();
   const nav = useNavigate();
   const { me } = useAuth();
@@ -56,7 +58,7 @@ export default function ProductDetail() {
   finally { if (!redirecting) setBusy(false); }
 };
   const remove = async () => {
-    if (!p || !confirm("Delete this listing? Listings with delivery, chat, or review history cannot be deleted.")) return;
+    if (!p || !(await confirm({ title: "Delete this listing?", body: "Listings with delivery, chat, or review history cannot be deleted.", confirmLabel: "Delete", danger: true }))) return;
     setBusy(true); setErr("");
     try {
       await api(`/products/${p.id}`, { method: "DELETE" });

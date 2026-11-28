@@ -6,7 +6,7 @@ const LOGO_URL = "https://vkhgvaencdidocddyorp.supabase.co/storage/v1/object/pub
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="auth-page min-h-screen p-3 sm:p-6 lg:p-8">
-      <div className="auth-layout mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-7xl grid-cols-1 gap-4 sm:min-h-[calc(100vh-3rem)] sm:gap-6 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
+      <div className="auth-layout mx-auto grid min-h-[calc(100dvh-1.5rem)] max-w-7xl grid-cols-1 gap-4 sm:min-h-[calc(100dvh-3rem)] sm:gap-6 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
         <aside className="auth-art relative hidden overflow-hidden rounded-[2rem] p-8 text-white sm:p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
           <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full border-[3rem] border-white/10" />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rotate-12 rounded-[35%] border-[2rem] border-[#e9ba4f]/30" />

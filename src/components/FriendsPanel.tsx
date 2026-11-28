@@ -2,6 +2,7 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useRealtime } from "../realtime";
+import { useConfirm } from "./ConfirmDialog";
 
 interface Person { id: string; username: string; name: string; request_id?: number }
 interface Lists { friends: Person[]; incoming: Person[]; outgoing: Person[] }
@@ -22,6 +23,7 @@ const Row = ({ p, sub, children }: { p: Person; sub?: string; children: ReactNod
 );
 
 export default function FriendsPanel() {
+  const confirm = useConfirm();
   const [lists, setLists] = useState<Lists>({ friends: [], incoming: [], outgoing: [] });
   const [dms, setDms] = useState<Record<string, Dm>>({});
   const [q, setQ] = useState("");
@@ -88,8 +90,8 @@ export default function FriendsPanel() {
               <Link to={`/inbox/dm/${p.id}`} className={primary}>
                 Message{dms[p.id]?.unread_count ? ` (${dms[p.id].unread_count})` : ""}
               </Link>
-              <button className={ghost} onClick={() => window.confirm(`Unfriend @${p.username}?`) && act(`/friends/${p.id}`, "DELETE")}>Unfriend</button>
-              <button className={ghost} onClick={() => window.confirm(`Block @${p.username}?`) && act(`/friends/block/${p.id}`)}>Block</button>
+              <button className={ghost} onClick={async () => { if (await confirm({ title: `Unfriend @${p.username}?`, confirmLabel: "Unfriend", danger: true })) void act(`/friends/${p.id}`, "DELETE"); }}>Unfriend</button>
+              <button className={ghost} onClick={async () => { if (await confirm({ title: `Block @${p.username}?`, confirmLabel: "Block", danger: true })) void act(`/friends/block/${p.id}`); }}>Block</button>
             </Row>))}</ul>)}
       </section>
 

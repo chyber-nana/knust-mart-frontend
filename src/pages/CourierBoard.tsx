@@ -7,8 +7,10 @@ import Scanner from "../components/Scanner";
 import StatusBadge from "../components/StatusBadge";
 import { CallLink, NextStepCard, PlaceLink } from "../components/NextStep";
 import { useRealtime } from "../realtime";
+import { useConfirm } from "../components/ConfirmDialog";
 
 export default function CourierBoard() {
+  const confirm = useConfirm();
   const { me, refresh } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [active, setActive] = useState<Delivery[]>([]);
@@ -80,8 +82,8 @@ export default function CourierBoard() {
     try { await api(path, { method: "POST", body }); setMsg(okMsg); setScanning(null); setPin(""); await load(); await refresh(); return true; }
     catch (e) { setErr((e as Error).message); return false; }
   };
-  const fail = (id: string) => {
-    if (confirm("Cancelling an accepted delivery suspends your account permanently. Only continue if you cannot complete it.")) act(`/deliveries/${id}/fail`);
+   const fail = async (id: string) => {
+    if (await confirm({ title: "Cancel this delivery?", body: "Cancelling an accepted delivery suspends your account permanently. Only continue if you cannot complete it.", confirmLabel: "Cancel delivery", cancelLabel: "Keep delivery", danger: true })) void act(`/deliveries/${id}/fail`);
   };
   const acceptOffer = () => {
     if (!offer || cooldown > 0 || acceptingOffer.current) return;

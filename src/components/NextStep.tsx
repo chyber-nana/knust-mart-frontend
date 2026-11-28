@@ -10,6 +10,9 @@ export function nextStep(i: Info): { title: string; text: string } | null {
   if (s === "awaiting_payment") return role === "buyer" ? { title: "Pay to secure your order", text: "The seller confirmed the item. Pay once (item, delivery and service fee). Your money is held safely until the handover is confirmed." } : { title: "Waiting for the buyer to pay", text: "You'll be told as soon as payment is received. Don't hand over the item before then." };
   if (i.fulfillment_type === "pickup") {
     if (s === "awaiting_seller") return role === "seller" ? { title: "Confirm you have the item", text: "Tell the buyer if it's available." } : { title: "Waiting for the seller", text: "The seller is confirming the item is available." };
+    if (s === "ready_for_pickup" && i.dropoff !== i.pickup) return role === "seller"
+      ? { title: "Take it to the buyer", text: `Go to ${i.dropoff} and meet the buyer. Take payment by MoMo or cash.` }
+      : { title: "The seller is coming to you", text: `Wait at ${i.dropoff}. Pay by MoMo or cash once the item is in your hand, then tap "I picked it up".` };    
     if (s === "ready_for_pickup") return role === "seller" ? { title: "Buyer is coming to collect", text: i.paid ? `Meet them at ${i.pickup}. The buyer has already paid; you're paid by MoMo once they confirm pickup.` : `Meet them at ${i.pickup}. Take payment by MoMo or cash.` } : { title: "Go and collect it", text: i.paid ? `Meet the seller at ${i.pickup}, check the item, then tap "I picked it up". Only then is the seller paid.` : `Meet the seller at ${i.pickup}, pay by MoMo or cash, then tap "I picked it up".` };
     return null;
   }

@@ -42,6 +42,7 @@ import Settings from "./pages/Settings";
 import Terms from "./pages/Terms";
 import DirectChat from "./pages/DirectChat";
 import ProductEdit from "./pages/ProductEdit";
+import MomoReminder from "./components/MomoReminder";
 
 function PublicLayout() {
   const { me, appealOnly, loading } = useAuth();
@@ -82,7 +83,7 @@ function PublicLayout() {
         }
       });
     }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-    const revealSelector = ".animate-rise, main section, main .card, main .product-card";
+    const revealSelector = ".animate-rise, main section:not([role=dialog]), main .card:not(.modal-panel), main .product-card";
     const observe = (root: ParentNode) => {
       root.querySelectorAll(revealSelector).forEach((el) => {
         el.classList.add("scroll-reveal");
@@ -109,7 +110,7 @@ function PublicLayout() {
   }, [location.pathname]);
   const navClass = (path: string) => `flex min-w-0 flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-semibold transition duration-200 hover:-translate-y-0.5 ${location.pathname === path || (path === "/" && location.pathname.startsWith("/products")) ? "bg-brand/10 text-brand" : "text-ink/45 hover:bg-white/70 hover:text-ink"}`;
   return (
-    <div className="min-h-screen pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-[100dvh] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-brand transition-transform duration-100" style={{ transform: `scaleX(${scrollProgress})` }} />
       <header className="site-header sticky top-0 z-40">
         <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-4 px-4 sm:h-16 sm:px-8 lg:px-12">
@@ -156,6 +157,7 @@ function PublicLayout() {
       </nav>
       <GuidedTour />
       <PushPrompt />
+      <MomoReminder />
       <WhatsAppPopup />
     </div>
   );

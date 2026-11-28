@@ -47,15 +47,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(-5px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 1;  transform: none; }
 }
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 .ad-slide { transition: opacity .7s ease-in-out; will-change: opacity; }
 @keyframes offer-wave {
@@ -189,7 +189,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .dark .filter-pill-active { background-color: rgb(31 93 58 / .28); }
 .dark .category-pill-active { background-color: #1f5d3a; }
 .scroll-reveal { opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s cubic-bezier(.2,.7,.25,1); }
-.scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
+.scroll-reveal.is-visible { opacity: 1; transform: none; }
 .filter-pill { @apply inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink/70 transition hover:border-brand/50 hover:bg-paper; }
 .filter-pill-active { @apply border-brand/30 bg-brand/10 text-brand; }
 .category-pill { @apply inline-flex min-h-10 shrink-0 snap-start items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink/70 transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand; }
@@ -285,7 +285,7 @@ html { scroll-padding-top: 4.5rem; }
   .dark .animate-pulse { background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .06) 50%, transparent 70%); }
 
   /* Route change: gentle fade only (no transform, so fixed children keep working) */
-  .page-enter { animation: page-fade .28s ease-out both; }
+ .page-enter { animation: page-fade .28s ease-out backwards; }
 
   /* Flyer carousel progress bar */
   .ad-progress { transform-origin: left; animation-name: ad-progress; animation-timing-function: linear; animation-fill-mode: both; }
@@ -316,3 +316,12 @@ html { scroll-padding-top: 4.5rem; }
 @media (prefers-reduced-motion: reduce) { .step-rise, .splash-logo, .splash-word { animation: none; } }
 @keyframes drawer-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .drawer-panel { animation: drawer-in .22s cubic-bezier(.2,.8,.2,1) both; } }
+/* iPhone / touch fixes */
+html { -webkit-text-size-adjust: 100%; }
+button, a, input, select, textarea, label { touch-action: manipulation; }
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+@media (hover: none) {
+  .btn:hover, .product-card:hover, .site-nav a:hover svg { transform: none; }
+}

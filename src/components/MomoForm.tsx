@@ -2,12 +2,17 @@ import { FormEvent, useEffect, useState } from "react";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import { useLocation } from "react-router-dom";
+import { useConfirm } from "./ConfirmDialog";
 
 interface Momo { momo_network: string | null; momo_number: string | null; momo_name: string | null; confirmed: boolean }
 
 /** Seller payout recipient setup. A paid setup is required; ordinary sellers cannot remove it. */
 export default function MomoForm() {
+  const confirm = useConfirm();
   const { me } = useAuth();
+  const { hash } = useLocation();
+  useEffect(() => { if (hash === "#payout") document.getElementById("payout")?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [hash]);
   const [saved, setSaved] = useState<Momo | null>(null);
   const [network, setNetwork] = useState("mtn");
   const [number, setNumber] = useState("");
@@ -28,14 +33,14 @@ export default function MomoForm() {
     finally { setBusy(false); }
   };
   const deleteTest = async () => {
-    if (!window.confirm("Remove your admin test payout details from KNUST Mart?")) return;
+    if (!(await confirm({ title: "Remove your admin test payout details?", confirmLabel: "Remove", danger: true }))) return;
     setBusy(true); setErr("");
     try { await api("/payments/momo/admin-test", { method: "DELETE" }); setSaved({ momo_network: null, momo_number: null, momo_name: null, confirmed: false }); setMessage("Admin test payout details cleared from this account."); }
     catch (x) { setErr((x as Error).message); }
     finally { setBusy(false); }
   };
   return (
-    <form onSubmit={submit} className="card space-y-3 p-4 sm:p-5">
+    <form id="payout" onSubmit={submit} className="card space-y-3 p-4 sm:p-5">
       <div>
         <h2 className="font-display text-lg font-bold">Payout MoMo account</h2>
         <p className="mt-1 text-xs text-ink/60">Register a MoMo account as a Paystack transfer recipient. Seller setup costs GH₵10. This enables buyers to pay in-app; the seller receives the item price after the buyer confirms receipt.</p>

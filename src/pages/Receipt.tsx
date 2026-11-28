@@ -9,6 +9,7 @@ import { useToast } from "../components/Toast";
 import ReviewModal from "../components/ReviewModal";
 import { CallLink, NextStepCard, PlaceLink } from "../components/NextStep";
 import { useRealtime } from "../realtime";
+import { useConfirm } from "../components/ConfirmDialog";
 
 interface R {
   status: string;
@@ -38,6 +39,7 @@ interface R {
 }
 
 export default function Receipt() {
+  const confirm = useConfirm();
   const { id } = useParams();
   const toast = useToast();
   const previousStatus = useRef<string | null>(null);
@@ -60,11 +62,11 @@ export default function Receipt() {
   };
 
   const report = async () => {
-    if (!confirm("Report this delivery as stolen? The courier's account will be suspended immediately.")) return;
+    if (!(await confirm({ title: "Report this delivery as stolen?", body: "The courier's account will be suspended immediately.", confirmLabel: "Report", danger: true }))) return;
     try { await api(`/deliveries/${id}/report-stolen`, { method: "POST" }); load(); } catch (e) { setErr((e as Error).message); }
   };
   const confirmPickup = async () => {
-    if (!confirm("Confirm that you collected the item from the seller?")) return;
+    if (!(await confirm({ title: "Did you collect the item?", body: "Only confirm once the item is in your hands. This releases the payment.", confirmLabel: "Yes, I have it" }))) return;
     setBusy(true);
     setErr("");
     try {
@@ -82,7 +84,7 @@ export default function Receipt() {
     } catch (e) { setErr((e as Error).message); setBusy(false); }
   };
   const respondToOrder = async (available: boolean) => {
-    if (!available && !confirm("Mark this item as unavailable and release the buyer's order?")) return;
+    if (!available && !(await confirm({ title: "Mark this item as unavailable?", body: "The buyer's order will be released.", confirmLabel: "Mark unavailable", danger: true }))) return;
     setBusy(true);
     setErr("");
     try {
@@ -95,7 +97,7 @@ export default function Receipt() {
     const message = r?.fulfillment_type === "courier"
       ? "Cancel this order? This is only possible before the item is handed to the courier."
       : "Cancel this pickup order?";
-    if (!r || !confirm(message)) return;
+    if (!r || !(await confirm({ title: "Cancel this order?", body: message, confirmLabel: "Cancel order", cancelLabel: "Keep order", danger: true }))) return;
     setBusy(true);
     setErr("");
     try {
