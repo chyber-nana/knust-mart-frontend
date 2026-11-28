@@ -46,6 +46,7 @@ export default function OrderModal({
   const estBase = Math.round((product.price + deliveryFee) * 100);
   const estTotal = Math.ceil((estBase + (fulfillment === "courier" ? 200 : 100)) / (1 - 0.0195)) / 100; // matches the server quote
   const isAvailable = !product.status || product.status === "active";
+  const closedMessage = product.seller.ordering && !product.seller.ordering.open ? (product.seller.ordering.message ?? "This shop is closed right now.") : null;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -107,7 +108,7 @@ export default function OrderModal({
           </div>
           {isMine ? <p className="text-sm text-ink/65">This is your listing.</p>
             : !isAvailable ? <p className="text-sm font-semibold text-red-700">This listing is no longer available.</p>
-              : me ? <>
+                            : closedMessage ? <p role="status" className="rounded-xl bg-[#f0eadc] px-3 py-3 text-sm font-semibold leading-5 text-ink/80">{closedMessage}</p>: me ? <>
                 {([["Colour", product.colors, color, setColor], ["Size", product.sizes, size, setSize]] as const).map(([label, list, value, set]) => list && list.length > 0 && <div key={label}><p className="mb-1 text-xs font-semibold text-ink/60">{label}</p><div className="flex flex-wrap gap-1.5">{list.map((v) => <button key={v} type="button" aria-pressed={value === v} onClick={() => set(v)} className={`rounded-full border px-3 py-1 text-xs font-semibold ${value === v ? "border-brand bg-brand text-white" : "border-line bg-white text-ink/70"}`}>{v}</button>)}</div></div>)}
                 <div className={`grid gap-2 ${inApp && !flags.courier ? "grid-cols-1" : "grid-cols-2"}`}>
                   {!inApp && <button type="button" aria-pressed={fulfillment === "meetup"} onClick={() => setFulfillment("meetup")} className={`rounded-xl border px-3 py-2 text-sm font-semibold ${fulfillment === "meetup" ? "border-brand bg-brand/5 text-brand" : "border-line text-ink/60"}`}>Seller meets me</button>}

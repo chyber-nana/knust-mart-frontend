@@ -12,6 +12,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import LocationPicker from "../components/LocationPicker";
 import { useFlags } from "../flags";
 import MomoForm from "../components/MomoForm";
+import ShopHoursCard from "../components/ShopHoursCard";
 import { useConfirm } from "../components/ConfirmDialog";
 
 function PhoneNotifications() {
@@ -216,7 +217,8 @@ export default function Settings() {
           })}
         </ul>
       </section>
-
+      
+      {me?.store_active && <ShopHoursCard />}
       {(flags.escrow || me?.store_active || me?.is_courier || me?.is_admin) && <MomoForm />}
 
       <form onSubmit={saveContacts} className="card space-y-3 p-4 sm:p-5">

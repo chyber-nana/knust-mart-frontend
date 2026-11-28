@@ -84,7 +84,7 @@ export async function upload(file: File): Promise<string> {
   }
 }
 
-export interface Seller { id: string; name: string; user_type: string; pickup_location?: string | null; pays_in_app?: boolean; phone_number?: string | null; whatsapp_number?: string | null }
+export interface Seller { id: string; name: string; user_type: string; pickup_location?: string | null; pays_in_app ?: boolean; ordering?: { open: boolean; message: string | null; opens_at: string; closes_at: string };phone_number?: string | null; whatsapp_number?: string | null }
 export interface Card {
   stock: number | null; colors?: string[]; sizes?: string[]; id: string; title: string; price: number; category: string; condition: string | null; hall_location: string | null; image: string | null; is_promoted: boolean; seller: Seller }
 export interface Meta { categories: string[]; conditions: string[]; locations: string[]; fees: Record<string, { listing: number; promotion: number }>; delivery_fee: number; courier_enabled?: boolean; escrow_enabled?: boolean }
