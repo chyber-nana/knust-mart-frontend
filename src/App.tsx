@@ -2,7 +2,7 @@ import { useFlags } from "./flags";
 import AppPrompt from "./components/AppPrompt";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { Building2, Compass, LogIn, Megaphone, MessageCircle, PackageCheck, Settings as SettingsIcon, Shield, Truck } from "lucide-react";
+import { Building2, Compass, LayoutDashboard, LogIn, Megaphone, MessageCircle, PackageCheck, Settings as SettingsIcon, Shield, Truck } from "lucide-react";
 import { useAuth } from "./auth";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -24,6 +24,8 @@ import Inbox from "./pages/Inbox";
 import InboxBadge from "./components/InboxBadge";
 import OrdersDot from "./components/OrdersDot";
 import SalesPage from "./pages/Sales";
+import SellerDashboard from "./pages/SellerDashboard";
+import DashboardHome from "./components/DashboardHome";
 import Chat from "./pages/Chat";
 import ReviewOrder from "./pages/ReviewOrder";
 import Browse from "./pages/Browse";
@@ -144,6 +146,7 @@ function PublicLayout() {
         <div className="mx-auto flex max-w-md items-center justify-around md:max-w-none md:justify-center md:gap-10">
           <Link to="/" className={navClass("/")}><Compass size={19} /><span>Explore</span></Link>
           {me ? <>
+          {me.store_active && <Link to="/dashboard" className={navClass("/dashboard")}><LayoutDashboard size={19} /><span>Dashboard</span></Link>}
             <div className="relative flex min-w-0 flex-col items-center">
               <Link data-tour="mystore" to={`/vendors/${me.id}`} aria-label="My storefront" title="My storefront" className={navClass(`/vendors/${me.id}`)}><Building2 size={19} /><span>My store</span></Link>
             </div>
@@ -157,6 +160,7 @@ function PublicLayout() {
       </nav>
       <GuidedTour />
       <PushPrompt />
+      <DashboardHome />
       <MomoReminder />
       <WhatsAppPopup />
     </div>
@@ -224,6 +228,7 @@ export default function App() {
           <Route path="/store/edit" element={<RequireStore><EditStore /></RequireStore>} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/sales" element={<SalesPage />} />
+          <Route path="/dashboard" element={<SellerDashboard />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/orders/:id/review" element={<ReviewOrder />} />
           <Route path="/orders/:id" element={<Receipt />} />
