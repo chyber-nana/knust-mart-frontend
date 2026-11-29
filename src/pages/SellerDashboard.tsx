@@ -166,15 +166,7 @@ const cancelWith = async (reason: string) => {
                   <Link to={`/orders/${d.id}`} className="btn-ghost min-h-12 flex-1 text-base">Open</Link>
                   {!d.released && d.status !== "in_transit" && <button type="button" disabled={busyId === d.id} onClick={() => setCancelFor(d)} className="btn-ghost min-h-12 flex-1 border-red-300 text-base text-red-700">Cancel order</button>}
                 </div>
-{cancelFor && createPortal(
-  <div role="dialog" aria-modal="true" aria-label="Why are you cancelling?" className="fixed inset-0 z-[95] flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => setCancelFor(null)}>
-    <div className="w-full max-w-sm space-y-2 rounded-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-      <h2 className="font-display text-lg font-bold">Why are you cancelling?</h2>
-      <p className="text-sm text-ink/65">The buyer gets all their money back.</p>
-      {REASONS.map((r) => <button key={r} type="button" onClick={() => void cancelWith(r)} className="btn-ghost min-h-12 w-full text-base">{r}</button>)}
-      <button type="button" onClick={() => setCancelFor(null)} className="min-h-11 w-full text-sm font-semibold text-ink/60">Keep the order</button>
-    </div>
-  </div>, document.body)}
+
               </div>
               
             );
@@ -197,6 +189,15 @@ const cancelWith = async (reason: string) => {
         <Link to="/sell" className="btn-ghost">Add item</Link>
         <Link to="/" className="btn-ghost">Browse market</Link>
       </div>
+      {cancelFor && createPortal(
+  <div role="dialog" aria-modal="true" aria-label="Why are you cancelling?" className="fixed inset-0 z-[95] flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => setCancelFor(null)}>
+    <div className="w-full max-w-sm space-y-2 rounded-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+      <h2 className="font-display text-lg font-bold">Why are you cancelling?</h2>
+      <p className="text-sm text-ink/65">The buyer gets all their money back.</p>
+      {REASONS.map((r) => <button key={r} type="button" onClick={() => void cancelWith(r)} className="btn-ghost min-h-12 w-full text-base">{r}</button>)}
+      <button type="button" onClick={() => setCancelFor(null)} className="min-h-11 w-full text-sm font-semibold text-ink/60">Keep the order</button>
+    </div>
+  </div>, document.body)}
     </div>
   );
 }
