@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, Navigate } from "react-router-dom";
-import { Bell, BellOff, Check, X } from "lucide-react";
+import { Bell, BellOff, Check, X, Wallet, Clock3, Truck, BadgeCheck, Store, PlusCircle, ShoppingBag, ArrowUpRight, Package } from "lucide-react";
 import { api, Delivery } from "../api";
 import { useAuth } from "../auth";
 import { useRealtime } from "../realtime";
@@ -203,13 +203,15 @@ export default function SellerDashboard() {
       label: "Sold today",
       value: cedi(stats.sold_today),
       note: `${stats.orders_today} order${stats.orders_today === 1 ? "" : "s"}`,
-      tone: "bg-white",
+      icon: Wallet,
+      accent: "text-brand bg-brand/10",
     },
     {
       label: "Coming tonight",
       value: cedi(stats.coming_tonight),
       note: "Delivered. Sent to your MoMo at 10:30pm tonight",
-      tone: "bg-green-50",
+      icon: Clock3,
+      accent: "text-brand bg-brand/10",
     },
     ...(stats.coming_tomorrow > 0
       ? [
@@ -217,7 +219,8 @@ export default function SellerDashboard() {
             label: "Coming tomorrow",
             value: cedi(stats.coming_tomorrow),
             note: "Delivered after 10:30pm. Sent tomorrow night",
-            tone: "bg-green-50",
+                  icon: Clock3,
+            accent: "text-brand bg-brand/10",
           },
         ]
       : []),
@@ -225,31 +228,52 @@ export default function SellerDashboard() {
       label: "Still on the way",
       value: cedi(stats.on_the_way),
       note: "Sent after the buyer gets it",
-      tone: "bg-amber-50",
+      icon: Truck,
+      accent: "text-gold bg-gold/10",
     },
     {
       label: "Paid to you so far",
       value: cedi(stats.paid_so_far),
       note: "Total sent to your MoMo",
-      tone: "bg-white",
+      icon: BadgeCheck,
+      accent: "text-brand bg-brand/10",
     },
   ];
 
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const shortcuts = [
+    { to: "/sell", label: "Add product", detail: "List something new", icon: PlusCircle },
+    { to: `/vendors/${me?.id}`, label: "My storefront", detail: "See your public shop", icon: Store },
+    { to: "/sales", label: "Sold items", detail: "Review your sales", icon: ShoppingBag },
+    { to: "/", label: "Browse market", detail: "Explore the marketplace", icon: Package },
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <header className="flex items-center gap-3">
-        <h1 className="flex-1 font-display text-2xl font-bold">
-          {me?.store_name || "My shop"}
-        </h1>
+    <div className="mx-auto max-w-6xl space-y-6 pb-5">
+      <header className="relative overflow-hidden rounded-3xl border border-brand/15 bg-gradient-to-br from-[#174b30] via-[#1f5d3a] to-[#28764a] p-5 text-white shadow-lg shadow-brand/10 sm:p-7">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border-[24px] border-white/5" />
+        <div className="relative flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-white/75">{greeting} 👋</p>
+            <h1 className="mt-1 truncate font-display text-2xl font-bold sm:text-3xl">
+              {me?.store_name || "My shop"}
+            </h1>
+            <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-emerald-100">
+              <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_4px_rgba(110,231,183,.15)]" />
+              Your store is active on KNUST Mart
+            </p>
+          </div>
         <button
           type="button"
           onClick={() => setSound((v) => !v)}
           aria-pressed={sound}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${sound ? "border-brand bg-brand text-white" : "border-line bg-white text-ink/70"}`}
+          className={`relative z-10 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition sm:px-4 sm:text-sm ${sound ? "border-white/30 bg-white text-brand" : "border-white/25 bg-white/10 text-white hover:bg-white/15"}`}
         >
           {sound ? <Bell size={16} /> : <BellOff size={16} />}
           {sound ? "Sound ON" : "Turn on sound"}
         </button>
+        </div>
       </header>
       {err && (
         <p
@@ -262,20 +286,59 @@ export default function SellerDashboard() {
 
       {stats.has_food && <ShopHoursCard />}
 
-      <section aria-label="Money" className="grid grid-cols-2 gap-3">
-        {tiles.map((t) => (
-          <div key={t.label} className={`card rounded-2xl p-4 ${t.tone}`}>
-            <p className="text-xs font-semibold text-ink/60">{t.label}</p>
-            <p className="mt-1 font-display text-xl font-bold">{t.value}</p>
-            <p className="mt-0.5 text-[11px] leading-4 text-ink/55">{t.note}</p>
+      <section aria-label="Money overview" className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">Business overview</p>
+            <h2 className="mt-1 font-display text-xl font-bold">Your earnings</h2>
           </div>
-        ))}
+          <span className="pb-1 text-xs text-ink/50">Live summary</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {tiles.map((t) => {
+            const Icon = t.icon;
+            return (
+              <div key={t.label} className="card group rounded-2xl p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-ink/60 sm:text-sm">{t.label}</p>
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${t.accent}`}><Icon size={17} /></span>
+                </div>
+                <p className="mt-3 font-display text-xl font-bold tracking-tight sm:text-2xl">{t.value}</p>
+                <p className="mt-1 text-[11px] leading-4 text-ink/55 sm:text-xs">{t.note}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-label="Quick actions" className="space-y-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">Manage your shop</p>
+          <h2 className="mt-1 font-display text-xl font-bold">Quick actions</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {shortcuts.map((item) => {
+            const Icon = item.icon;
+            return <Link key={item.label} to={item.to} className="card group flex min-h-28 items-start gap-3 rounded-2xl p-4 transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><Icon size={20} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">{item.label}</span>
+                <span className="mt-1 block text-xs leading-4 text-ink/55">{item.detail}</span>
+              </span>
+              <ArrowUpRight size={15} className="shrink-0 text-ink/35 transition group-hover:text-brand" />
+            </Link>;
+          })}
+        </div>
       </section>
 
       <section aria-label="New orders" className="space-y-3">
-        <h2 className="font-display text-lg font-bold">
-          {fresh.length ? `New orders (${fresh.length})` : "No new orders"}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-bold">
+          {fresh.length ? `New orders (${fresh.length})` : "New orders"}
+          </h2>
+          {fresh.length > 0 && <span className="rounded-full bg-red-500/10 px-3 py-1 text-xs font-bold text-red-600">Needs attention</span>}
+        </div>
+        {fresh.length === 0 && <div className="card flex items-center gap-3 rounded-2xl p-4"><span className="grid h-10 w-10 place-items-center rounded-full bg-brand/10 text-brand"><Check size={19}/></span><div><p className="text-sm font-semibold">You're all caught up</p><p className="text-xs text-ink/55">New customer orders will appear here.</p></div></div>}
         {fresh.map((d) => (
           <div
             key={d.id}
@@ -476,20 +539,6 @@ export default function SellerDashboard() {
         </section>
       )}
 
-      <div className="flex flex-wrap gap-2 pb-2">
-        <Link to="/sales" className="btn-ghost">
-          Sold items
-        </Link>
-        <Link to={`/vendors/${me?.id}`} className="btn-ghost">
-          My storefront
-        </Link>
-        <Link to="/sell" className="btn-ghost">
-          Add item
-        </Link>
-        <Link to="/" className="btn-ghost">
-          Browse market
-        </Link>
-      </div>
       {cancelFor &&
         createPortal(
           <div
