@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, Navigate } from "react-router-dom";
 import { Bell, BellOff, Check, X } from "lucide-react";
 import { api, Delivery } from "../api";
@@ -12,6 +13,14 @@ interface Stats { has_food: boolean; sold_today: number; orders_today: number; c
 type WakeLock = { release(): Promise<void> };
 
 const cedi = (n: number) => `GH₵${n.toFixed(2)}`;
+const REASONS = ["Out of stock", "Too busy right now", "Closing early", "Something else"];
+
+function Countdown({ to }: { to: string }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(t); }, []);
+  const left = Math.max(0, Math.floor((new Date(to).getTime() - now) / 1000));
+  return <span className={`font-bold ${left < 60 ? "text-red-700" : "text-amber-700"}`}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")} left to answer</span>;
+}
 const LIVE = ["awaiting_payment", "pending", "ready_for_pickup", "accepted", "in_transit"];
 
 /** Loud repeating beep while new orders wait, and keep the screen awake. Needs one tap to switch on (phones block sound otherwise). */
@@ -57,6 +66,7 @@ export default function SellerDashboard() {
   const [busyId, setBusyId] = useState("");
   const [err, setErr] = useState("");
   const [sound, setSound] = useState(false);
+  const [cancelFor, setCancelFor] = useState<Delivery | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -77,6 +87,10 @@ export default function SellerDashboard() {
     try { await api(`/deliveries/${d.id}/${path}`, { method: "POST", body }); await load(); }
     catch (e) { setErr((e as Error).message); } finally { setBusyId(""); }
   };
+const cancelWith = async (reason: string) => {
+  const d = cancelFor; setCancelFor(null);
+  if (d) await act(d, "seller-cancel", { reason });
+};
   const decline = async (d: Delivery) => {
     if (await confirm({ title: "Decline this order?", body: "The buyer will be told it is not available.", confirmLabel: "Decline order", danger: true })) void act(d, "seller-response", { available: false });
   };
@@ -114,11 +128,22 @@ export default function SellerDashboard() {
         {fresh.map((d) => (
           <div key={d.id} className="card rounded-2xl border-2 border-brand/40 p-4">
             <p className="text-base font-bold">{title(d)}</p>
-            <p className="text-sm text-ink/65">{d.item_amount != null ? `${cedi(Number(d.item_amount))} · ` : ""}{where(d)}</p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <button type="button" disabled={busyId === d.id} onClick={() => void act(d, "seller-response", { available: true })} className="btn-primary min-h-14 text-base"><Check size={18} />ACCEPT</button>
-              <button type="button" disabled={busyId === d.id} onClick={() => void decline(d)} className="btn-ghost min-h-14 border-red-300 text-base text-red-700"><X size={18} />DECLINE</button>
-            </div>
+<p className="text-sm text-ink/65">{d.price != null ? `${cedi(Number(d.price))} · ` : ""}{where(d)}</p>
+{d.accept_by && <p className="mt-1 text-sm"><Countdown to={d.accept_by} /></p>}
+{d.is_food ? (
+  <>
+    <p className="mt-3 text-sm font-semibold">ACCEPT. It will be ready in:</p>
+    <div className="mt-1 grid grid-cols-3 gap-2">
+      {[10, 20, 30].map((m) => <button key={m} type="button" disabled={busyId === d.id} onClick={() => void act(d, "seller-response", { available: true, prep_minutes: m })} className="btn-primary min-h-14 text-base">{m} min</button>)}
+    </div>
+    <button type="button" disabled={busyId === d.id} onClick={() => void decline(d)} className="btn-ghost mt-3 min-h-12 w-full border-red-300 text-base text-red-700"><X size={18} />DECLINE</button>
+  </>
+) : (
+  <div className="mt-3 grid grid-cols-2 gap-3">
+    <button type="button" disabled={busyId === d.id} onClick={() => void act(d, "seller-response", { available: true })} className="btn-primary min-h-14 text-base"><Check size={18} />ACCEPT</button>
+    <button type="button" disabled={busyId === d.id} onClick={() => void decline(d)} className="btn-ghost min-h-14 border-red-300 text-base text-red-700"><X size={18} />DECLINE</button>
+  </div>
+)}
           </div>
         ))}
       </section>
@@ -131,14 +156,26 @@ export default function SellerDashboard() {
             return (
               <div key={d.id} className="card rounded-2xl p-4">
                 <p className="font-bold">{title(d)}</p>
+                {d.prep_minutes ? <p className="text-xs font-semibold text-amber-700">Ready in {d.prep_minutes} min</p> : null}                
                 <p className="text-sm text-ink/65">{step?.title ?? d.status}{step ? `: ${step.text}` : ""}</p>
                 <div className="mt-3 flex gap-2">
                   {d.fulfillment_type === "courier" && d.status === "accepted" && !d.released && (
                     <button type="button" disabled={busyId === d.id} onClick={() => void act(d, "release")} className="btn-primary min-h-12 flex-1 text-base">I handed it to the courier</button>
                   )}
                   <Link to={`/orders/${d.id}`} className="btn-ghost min-h-12 flex-1 text-base">Open</Link>
+                  {!d.released && d.status !== "in_transit" && <button type="button" disabled={busyId === d.id} onClick={() => setCancelFor(d)} className="btn-ghost min-h-12 flex-1 border-red-300 text-base text-red-700">Cancel order</button>}
                 </div>
+{cancelFor && createPortal(
+  <div role="dialog" aria-modal="true" aria-label="Why are you cancelling?" className="fixed inset-0 z-[95] flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => setCancelFor(null)}>
+    <div className="w-full max-w-sm space-y-2 rounded-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+      <h2 className="font-display text-lg font-bold">Why are you cancelling?</h2>
+      <p className="text-sm text-ink/65">The buyer gets all their money back.</p>
+      {REASONS.map((r) => <button key={r} type="button" onClick={() => void cancelWith(r)} className="btn-ghost min-h-12 w-full text-base">{r}</button>)}
+      <button type="button" onClick={() => setCancelFor(null)} className="min-h-11 w-full text-sm font-semibold text-ink/60">Keep the order</button>
+    </div>
+  </div>, document.body)}
               </div>
+              
             );
           })}
         </section>
