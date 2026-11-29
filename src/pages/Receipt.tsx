@@ -159,6 +159,9 @@ export default function Receipt() {
         <button type="button" disabled={busy} onClick={() => void respondToOrder(true)} className="btn-primary w-full">Yes, I have it</button>
         <button type="button" disabled={busy} onClick={() => void respondToOrder(false)} className="btn-ghost w-full">Mark unavailable</button>
       </div>}
+      {r.role === "buyer" && ["delivered", "cancelled", "failed"].includes(r.status) && (
+  <Link className="btn-primary mb-4 w-full" to={`/products/${r.product_id}?again=1&ft=${r.fulfillment_type === "courier" ? "courier" : r.dropoff !== r.pickup ? "meetup" : "pickup"}${r.fulfillment_type === "courier" || r.dropoff !== r.pickup ? `&to=${encodeURIComponent(r.dropoff)}` : ""}`}>Order again</Link>
+)}
       {r.pickup_code && <div className="card mb-4 rounded-2xl p-5 text-center">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink/55">Show this code at the shop</p>
       <p className="mt-1 font-display text-4xl font-bold tracking-[0.28em] text-brand">{r.pickup_code}</p>

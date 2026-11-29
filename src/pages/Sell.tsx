@@ -11,8 +11,7 @@ import PhotoTiles from "../components/PhotoTiles";
 import ImageCropDialog from "../components/ImageCropDialog";
 import { KIND_LABEL, KindIcon, ListingKind, SERVICE_CATEGORY } from "../components/ListingKind";
 
-const PRODUCT_STEPS = ["Type", "Photos", "Details", "Location & fees", "Preview"];
-const SERVICE_STEPS = ["Type", "Photos", "Details", "Preview"];
+const STEPS = ["What & photos", "Details", "Preview"];
 const KIND_COPY: Record<ListingKind, string> = { product: "Physical items: books, gadgets, clothing, room essentials.", service: "Something you do: tutoring, braiding, repairs, delivery." };
 
 export default function Sell() {
@@ -59,23 +58,22 @@ export default function Sell() {
     setF((current) => ({ ...current, [k]: value }));
   };
   const isService = kind === "service";
-  const steps = isService ? SERVICE_STEPS : PRODUCT_STEPS;
+    const steps = STEPS;
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [step]);
   const stepKey = steps[step];
   const isPreview = stepKey === "Preview";
   const productCategories = (meta?.categories ?? []).filter((c) => c !== SERVICE_CATEGORY);
   const publishable = !!kind && images.length > 0 && f.title.trim().length >= 3 && Number(f.price) > 0 &&
     !!f.category && (isService || (!!f.condition && !!f.hall_location && Number(f.stock) >= 1));
-  const ok = stepKey === "Type"
-    ? !!kind
-    : stepKey === "Photos"
-      ? images.length > 0
-      : stepKey === "Details"
-        ? f.title.trim().length >= 3 && Number(f.price) > 0 && !!f.category && (isService || (!!f.condition && Number(f.stock) >= 1))
-        : isPreview ? publishable : !!f.hall_location;
+  const ok = stepKey === "What & photos"
+    ? !!kind && images.length > 0
+    : stepKey === "Details"
+      ? f.title.trim().length >= 3 && Number(f.price) > 0 && !!f.category && (isService || (!!f.condition && Number(f.stock) >= 1 && !!f.hall_location))
+      : publishable;
 
   const publish = async () => {
     setBusy(true); setErr("");
-    try { const r = await api<{ id: string }>("/products", { method: "POST", body: { ...f, condition: isService ? null : f.condition, hall_location: isService ? null : f.hall_location, stock: isService ? null : Number(f.stock), price: Number(f.price), image_urls: images, colors: isService ? [] : colors, sizes: isService ? [] : sizes } }); nav(`/products/${r.id}`); }
+    try { const r = await api<{ id: string }>("/products", { method: "POST", body: { ...f, condition: isService ? null : f.condition, hall_location: isService ? null : f.hall_location, stock: isService ? null : Number(f.stock), price: Number(f.price), image_urls: images, colors: isService ? [] : colors, sizes: isService ? [] : sizes } }); nav(`/products/${r.id}?published=1`); }
     catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   const fee = meta && me ? meta.fees[me.user_type] : null;
@@ -90,7 +88,7 @@ export default function Sell() {
         </div>)}
       </div>
       <div className="card space-y-5 rounded-2xl p-4 sm:p-6">
-        {stepKey === "Type" && (<fieldset>
+        {stepKey === "What & photos" && (<fieldset>
           <legend className="mb-3 text-sm font-semibold">What are you listing?</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {(["product", "service"] as ListingKind[]).map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => chooseKind(k)}
@@ -101,7 +99,8 @@ export default function Sell() {
             </button>)}
           </div>
         </fieldset>)}
-        {stepKey === "Photos" && (<>
+                {stepKey === "What & photos" && (<div className="space-y-3">
+          <p className="text-sm font-semibold">Add photos <span className="font-normal text-ink/55">(at least one)</span></p>
           <div className="grid grid-cols-3 gap-2">
             {images.map((u) => (
               <div key={u} className="relative aspect-square overflow-hidden rounded-md border border-line">
@@ -111,7 +110,7 @@ export default function Sell() {
 {images.length < 5 && <PhotoTiles onChange={addFiles} busy={busy} />}
           </div>
           <p className="text-xs text-ink/60">Up to 5 photos. You can crop, zoom and apply Free AI Enhance to each one. Your first photo is the cover.</p>
-        </>)}
+        </div>)}
         {stepKey === "Details" && meta && (<>
           <p className="inline-flex items-center gap-1.5 rounded-full bg-[#e6ebdf] px-3 py-1 text-xs font-semibold text-brand"><KindIcon kind={kind || "product"} size={13} />{KIND_LABEL[kind || "product"]} listing</p>
           <input className="input" placeholder={isService ? "Service name, e.g. Laptop repair & setup" : "Title, e.g. Engineering Mathematics 3 Textbook"} value={f.title} onChange={set("title")} maxLength={120} />
@@ -125,12 +124,9 @@ export default function Sell() {
           <OptionChips label="Colours available" hint="Optional. Tap what you have, or skip." value={colors} onChange={setColors} suggestions={COLOR_SUGGESTIONS} />
           <OptionChips label="Sizes available" hint="Optional. Tap what you have, or skip." value={sizes} onChange={setSizes} suggestions={SIZE_SUGGESTIONS} />
           </>}
-          {isService && fee && <FeePanel fee={fee} userType={me?.user_type} />}
-        </>)}
-        {stepKey === "Location & fees" && meta && (<>
-          <LocationPicker value={f.hall_location} onChange={(v) => setF((c) => ({ ...c, hall_location: v }))} placeholder="Where is the item?" />
+                    {!isService && <LocationPicker value={f.hall_location} onChange={(v) => setF((c) => ({ ...c, hall_location: v }))} placeholder="Where is the item?" />}
+          {!isService && <MeetupTip />}
           {fee && <FeePanel fee={fee} userType={me?.user_type} />}
-          <MeetupTip />
         </>)}
         {isPreview && meta && (<>
           <div>
@@ -139,7 +135,7 @@ export default function Sell() {
               <div className="relative aspect-[4/4.3] overflow-hidden bg-[#ebe9e2]">
                 {images[0] && <img src={mediaUrl(images[0])} alt={f.title || "Listing preview"} className="h-full w-full object-cover" />}
                 {kind && <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.1em] text-brand"><KindIcon kind={kind} size={12} />{KIND_LABEL[kind]}</span>}
-                <button type="button" onClick={() => setStep(1)} className="absolute bottom-3 right-3 rounded-full border border-white/80 bg-white/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm">Edit photos</button>
+                <button type="button" onClick={() => setStep(0)} className="absolute bottom-3 right-3 rounded-full border border-white/80 bg-white/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm">Edit photos</button>
               </div>
               <div className="space-y-2 p-3 sm:p-3.5">
                 <label className="block">
@@ -163,14 +159,13 @@ export default function Sell() {
                 </label>
               </div>
             </article>
-          </div>
-          {isService && fee && <FeePanel fee={fee} userType={me?.user_type} />}
+          </div>          
         </>)}
         {err && <p className="text-sm text-red-700">{err}</p>}
-        <div className="flex justify-between gap-3 border-t border-line pt-4">
-          <button className="btn-ghost" disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>Back</button>
-          {!isPreview ? <button className="btn-primary" disabled={!ok || busy} onClick={() => setStep(step + 1)}>Next</button>
-            : <button className="btn-primary" disabled={!ok || busy} onClick={publish}>{busy ? "Publishing…" : "Publish listing"}</button>}
+        <div className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 -mx-4 -mb-4 flex justify-between gap-3 rounded-b-2xl border-t border-line bg-[var(--surface)] px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 md:bottom-0">
+          <button type="button" className="btn-ghost" disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>Back</button>
+          {!isPreview ? <button type="button" className="btn-primary min-w-32" disabled={!ok || busy} onClick={() => setStep(step + 1)}>Next</button>
+            : <button type="button" className="btn-primary min-w-32" disabled={!ok || busy} onClick={publish}>{busy ? "Publishing…" : "Publish listing"}</button>}
         </div>
       </div>
     </div>

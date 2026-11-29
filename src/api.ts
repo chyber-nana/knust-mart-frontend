@@ -84,9 +84,18 @@ export async function upload(file: File): Promise<string> {
   }
 }
 
-export interface Seller { id: string; name: string; user_type: string; pickup_location?: string | null; pays_in_app ?: boolean; ordering?: { open: boolean; message: string | null; opens_at: string; closes_at: string };phone_number?: string | null; whatsapp_number?: string | null }
+export interface Ordering { open: boolean; paused: boolean; message: string | null; opens_at: string; closes_at: string; open_time?: string; close_time?: string }
+export interface Seller { id: string; name: string; user_type: string; pickup_location?: string | null; pays_in_app ?: boolean; ordering?: Ordering;phone_number?: string | null; whatsapp_number?: string | null }
 export interface Card {
-  stock: number | null; colors?: string[]; sizes?: string[]; id: string; title: string; price: number; category: string; condition: string | null; hall_location: string | null; image: string | null; is_promoted: boolean; seller: Seller }
+  stock: number | null; colors?: string[]; sizes?: string[]; available_from?: string | null; available_until?: string | null;
+  is_food?: boolean; id: string; title: string; price: number; category: string; condition: string | null; hall_location: string | null; image: string | null; is_promoted: boolean; seller: Seller }
+export interface Business {
+  id: string; name: string; user_type: string; bio: string | null; address: string | null;
+  logo_url: string | null; logo_position_x?: number; logo_position_y?: number;
+  banner_url: string | null; banner_position_x?: number; banner_position_y: number;
+  rating: number | null; review_count: number; active_listings: number; payout_verified?: boolean;
+  has_food?: boolean; food_count?: number; ordering?: Ordering;
+}
 export interface Meta { categories: string[]; conditions: string[]; locations: string[]; fees: Record<string, { listing: number; promotion: number }>; delivery_fee: number; courier_enabled?: boolean; escrow_enabled?: boolean }
 export interface ChatMessage { id: number; product_id: string; sender_id: string; receiver_id: string; message: string; sent_at: string }
 export interface ChatThread { product_id: string; product_title: string; counterpart_id: string; counterpart_name: string; last_message: string; sent_at: string; unread_count: number }

@@ -2,7 +2,7 @@ import { useFlags } from "./flags";
 import AppPrompt from "./components/AppPrompt";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { Building2, Compass, LayoutDashboard, LogIn, Megaphone, MessageCircle, PackageCheck, Settings as SettingsIcon, Shield, Truck } from "lucide-react";
+import { CircleUserRound, Compass, LayoutDashboard, MessageCircle, PackageCheck, Truck } from "lucide-react";
 import { useAuth } from "./auth";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -37,9 +37,10 @@ import Orders from "./pages/Orders";
 import Receipt from "./pages/Receipt";
 import CourierBoard from "./pages/CourierBoard";
 import CourierActivity from "./pages/CourierActivity";
-import ThemeToggle from "./components/ThemeToggle";
 import NotificationCenter from "./components/NotificationCenter";
 import OrderAlerts from "./components/OrderAlerts";
+import ProfileMenu from "./components/ProfileMenu";
+import ThemeToggle from "./components/ThemeToggle";
 import Settings from "./pages/Settings";
 import Terms from "./pages/Terms";
 import DirectChat from "./pages/DirectChat";
@@ -111,6 +112,7 @@ function PublicLayout() {
     };
   }, [location.pathname]);
   const navClass = (path: string) => `flex min-w-0 flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-semibold transition duration-200 hover:-translate-y-0.5 ${location.pathname === path || (path === "/" && location.pathname.startsWith("/products")) ? "bg-brand/10 text-brand" : "text-ink/45 hover:bg-white/70 hover:text-ink"}`;
+  const isVendor = !!me?.store_active;
   return (
     <div className="min-h-[100dvh] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
       <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-brand transition-transform duration-100" style={{ transform: `scaleX(${scrollProgress})` }} />
@@ -127,15 +129,10 @@ function PublicLayout() {
           <div className="ml-auto flex items-center gap-2">
             {me && <NotificationCenter />}
             {me?.is_courier && flags.courier && <Link data-tour="courier" to="/courier" aria-label="Courier" title="Courier" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-white/80 transition hover:text-brand ${location.pathname === "/courier" ? "text-brand" : "text-ink/70"}`}><Truck size={17} /></Link>}
-            <ThemeToggle />
-            {me?.is_admin && <Link to="/admin" className="hidden rounded-full px-3 py-2 text-xs font-semibold text-ink/60 transition hover:bg-white md:block">Admin</Link>}
-            {me?.is_admin && <Link to="/admin" aria-label="Admin dashboard" title="Admin dashboard" className="grid h-9 w-9 place-items-center rounded-full border border-line bg-white/80 text-ink/70 transition hover:text-brand md:hidden"><Shield size={16} /></Link>}
-            {me?.is_admin && <Link to="/admin/ads" aria-label="Manage campus flyers" title="Flyers" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-white/80 text-ink/70 transition hover:-translate-y-0.5 hover:text-brand"><Megaphone size={16} /></Link>}
-            {me?.is_admin && <Link to="/admin/badges" className="hidden rounded-full px-3 py-2 text-xs font-semibold text-ink/60 transition hover:bg-white md:block">Badges</Link>}
             {appealOnly && <Link to="/appeals" className="rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold">Account appeal</Link>}
             {loading ? <span className="h-8 w-16 animate-pulse rounded-full bg-line/60" /> : !me && !appealOnly
               ? <div className="flex items-center gap-2"><Link to="/login" className="whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold text-ink/70 hover:text-ink sm:px-3">Sign in</Link><Link to="/register" className="whitespace-nowrap rounded-full bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand/90 sm:px-4">Join campus</Link></div>
-              : null}
+              : <ProfileMenu variant="popover" />}
           </div>
         </div>
       </header>
@@ -145,17 +142,23 @@ function PublicLayout() {
       <nav aria-label="Main navigation" className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-[var(--surface)] px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(28,27,23,.06)] md:static md:mx-auto md:mt-4 md:flex md:w-full md:max-w-[1600px] md:justify-center md:gap-10 md:border-0 md:bg-transparent md:px-12 md:pb-4 md:pt-0 md:shadow-none">
         <div className="mx-auto flex max-w-md items-center justify-around md:max-w-none md:justify-center md:gap-10">
           <Link to="/" className={navClass("/")}><Compass size={19} /><span>Explore</span></Link>
-          {me ? <>
-          {me.store_active && <Link to="/dashboard" className={navClass("/dashboard")}><LayoutDashboard size={19} /><span>Dashboard</span></Link>}
-            <div className="relative flex min-w-0 flex-col items-center">
-              <Link data-tour="mystore" to={`/vendors/${me.id}`} aria-label="My storefront" title="My storefront" className={navClass(`/vendors/${me.id}`)}><Building2 size={19} /><span>My store</span></Link>
-            </div>
-            <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
-            <Link data-tour="orders" to="/orders" className={navClass("/orders")}><span className="relative"><PackageCheck size={19} /><OrdersDot /></span><span>Orders</span></Link>
-            <Link data-tour="settings" to="/settings" className={navClass("/settings")}><SettingsIcon size={19} /><span>Settings</span></Link>
-          </> : <>
-            <Link to="/login" className={navClass("/login")}><LogIn size={19} /><span>Sign in</span></Link>
-          </>}
+          {me ? (
+            isVendor ? (
+              <>
+                <Link to="/dashboard" className={navClass("/dashboard")}><LayoutDashboard size={19} /><span>Dashboard</span></Link>
+                <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
+                <ProfileMenu variant="sheet" />
+              </>
+            ) : (
+              <>
+                <Link to="/orders" className={navClass("/orders")}><span className="relative"><PackageCheck size={19} /><OrdersDot /></span><span>Orders</span></Link>
+                <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
+                <ProfileMenu variant="sheet" />
+              </>
+            )
+          ) : (
+            <Link to="/login" className={navClass("/login")}><CircleUserRound size={19} /><span>Sign in</span></Link>
+          )}
         </div>
       </nav>
       <GuidedTour />

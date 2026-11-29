@@ -1,5 +1,5 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, Check, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, Search, SlidersHorizontal, Utensils, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api, Card, HALLS, HOSTELS, mediaUrl, Meta, OFF_CAMPUS } from "../api";
 import BusinessCard, { Business } from "../components/BusinessCard";
@@ -7,6 +7,8 @@ import CampusAdCarousel from "../components/CampusAdCarousel";
 import ProductCard from "../components/ProductCard";
 import { KindIcon, ListingKind, SERVICE_CATEGORY } from "../components/ListingKind";
 import ProductQuickView from "../components/ProductQuickView";
+
+const FOOD_CATEGORY = "Food & Snacks";
 
 type Filters = { q: string; category: string; condition: string; location: string; max_price: string; sellers: "all" | "student" };
 
@@ -17,6 +19,7 @@ export default function Browse() {
   const [quickView, setQuickView] = useState<Card | null>(null);
   const [trending, setTrending] = useState<Business[]>([]);
   const [popular, setPopular] = useState<Business[]>([]);
+  const [foodVendors, setFoodVendors] = useState<Business[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const [productsLoading, setProductsLoading] = useState(false);
@@ -26,6 +29,7 @@ export default function Browse() {
   const [vendorsLoaded, setVendorsLoaded] = useState(false);
   const [productErr, setProductErr] = useState("");
   const trendingRef = useRef<HTMLDivElement>(null);
+  const foodRailRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -36,6 +40,7 @@ export default function Browse() {
     Promise.all([
       api<Business[]>("/vendors?sort=trending").then(setTrending),
       api<Business[]>("/vendors?sort=popular").then(setPopular),
+      api<Business[]>("/vendors?sort=trending&filter=food").then(setFoodVendors).catch(() => setFoodVendors([])),
     ]).catch((e) => setVendorErr(e.message)).finally(() => setVendorsLoaded(true));
   }, []);
 
@@ -127,7 +132,10 @@ export default function Browse() {
     return [...byId.values()];
   }, [popular, trending]);
   const productItems = useMemo(() => (products ?? []).filter((p) => p.category !== SERVICE_CATEGORY), [products]);
+  const foodItems = useMemo(() => productItems.filter((p) => p.category === FOOD_CATEGORY), [productItems]);
+  const nonFoodItems = useMemo(() => productItems.filter((p) => p.category !== FOOD_CATEGORY), [productItems]);
   const serviceItems = useMemo(() => (products ?? []).filter((p) => p.category === SERVICE_CATEGORY), [products]);
+  const isFoodOnly = filters.category === FOOD_CATEGORY;
   const hasSearch = filters.q.trim() !== "" || filters.category !== "" || activeFilters.length > 0;
   const update = (key: keyof Filters, value: string) => setFilters((current) => ({ ...current, [key]: value } as Filters));
   const change = (key: keyof Filters) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => update(key, event.target.value);
@@ -218,8 +226,6 @@ export default function Browse() {
         </div>
       </section>
 
-      <CampusAdCarousel />
-
       <section className="animate-rise">
         <div className="mb-3 flex items-end justify-between">
           <SectionHeading title="Categories" />
@@ -227,61 +233,99 @@ export default function Browse() {
         </div>
         <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           <button onClick={() => update("category", "")} className={`category-pill ${!filters.category ? "category-pill-active" : ""}`}>Everything</button>
+          <button
+            type="button"
+            onClick={() => update("category", isFoodOnly ? "" : FOOD_CATEGORY)}
+            className={`category-pill inline-flex items-center gap-1.5 ${isFoodOnly ? "category-pill-active" : ""}`}
+            aria-pressed={isFoodOnly}
+          >
+            <Utensils size={13} aria-hidden="true" />Food on campus
+          </button>
           {meta?.categories.map((category, index) => <button key={category} onClick={() => update("category", filters.category === category ? "" : category)} className={`category-pill ${filters.category === category ? "category-pill-active" : ""}`} style={{ animationDelay: `${index * 45}ms` }}>{category}</button>)}
           {!meta && [1, 2, 3, 4].map((key) => <span key={key} className="h-10 w-28 animate-pulse rounded-full bg-line/60" />)}
         </div>
       </section>
 
-      <div className="space-y-8">
-        {(err || productErr) && <p role="alert" className="text-sm text-red-700">{productErr || err}</p>}
-        {products === null && !productErr ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4].map((key) => <div key={key} className="h-64 animate-pulse rounded-[1.25rem] bg-line/50" />)}</div>
-          : products?.length === 0 ? <div className="rounded-2xl border border-dashed border-line bg-white/70 px-4 py-10 text-center">
-            {hasSearch ? <>
-              <p className="font-display text-lg font-bold">Nothing matches just yet</p>
-              <p className="mx-auto mt-1 max-w-xs text-sm text-ink/60">Try a different word or loosen a filter.</p>
-              <button className="mt-4 text-sm font-semibold text-brand underline underline-offset-4" onClick={() => setFilters({ q: "", category: "", condition: "", location: "", max_price: "", sellers: "all" })}>Reset search</button>
-            </> : <>
-              <p className="font-display text-lg font-bold">No listings yet. Be the first to sell!</p>
-              <p className="mx-auto mt-1 max-w-xs text-sm text-ink/60">Books, gadgets, services: whatever you can offer, someone on campus needs.</p>
-              <Link to="/sell" className="btn-primary mt-4 inline-flex">Sell something</Link>
+      {!hasSearch && !isFoodOnly && foodVendors.length > 0 && (
+        <section className="animate-rise">
+          <div className="mb-3 flex items-end justify-between">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-[-.03em] sm:text-[1.7rem]">Food on campus · Open now</h2>
+              <p className="mt-1 text-xs text-ink/55">Food vendors you can order from right now.</p>
+            </div>
+            <button type="button" onClick={() => { update("category", FOOD_CATEGORY); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 rounded-full border border-line bg-white px-4 py-2 text-xs font-bold text-brand">See all food</button>
+          </div>
+          <div ref={foodRailRef} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:gap-4 sm:overflow-visible sm:px-0">
+            {foodVendors.slice(0, 8).map((business) => (
+              <div key={business.id} className="w-[min(78vw,20rem)] shrink-0 snap-start sm:w-[calc(50%-0.5rem)] sm:max-w-none lg:w-[calc(25%-0.75rem)]">
+                <BusinessCard business={business} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="lg:grid lg:grid-cols-[1fr_minmax(0,320px)] lg:gap-6 xl:grid-cols-[1fr_minmax(0,360px)]">
+        <div className="space-y-8">
+          {(err || productErr) && <p role="alert" className="text-sm text-red-700">{productErr || err}</p>}
+          {products === null && !productErr ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4].map((key) => <div key={key} className="h-64 animate-pulse rounded-[1.25rem] bg-line/50" />)}</div>
+            : products?.length === 0 ? <div className="rounded-2xl border border-dashed border-line bg-white/70 px-4 py-10 text-center">
+              {hasSearch ? <>
+                <p className="font-display text-lg font-bold">Nothing matches just yet</p>
+                <p className="mx-auto mt-1 max-w-xs text-sm text-ink/60">Try a different word or loosen a filter.</p>
+                <button className="mt-4 text-sm font-semibold text-brand underline underline-offset-4" onClick={() => setFilters({ q: "", category: "", condition: "", location: "", max_price: "", sellers: "all" })}>Reset search</button>
+              </> : <>
+                <p className="font-display text-lg font-bold">No listings yet. Be the first to sell!</p>
+                <p className="mx-auto mt-1 max-w-xs text-sm text-ink/60">Books, gadgets, services: whatever you can offer, someone on campus needs.</p>
+                <Link to="/sell" className="btn-primary mt-4 inline-flex">Sell something</Link>
+              </>}
+            </div>
+            : <>
+              {isFoodOnly ? (
+                <ListingSection kind="product" title="Food on campus" items={foodItems} hasSearch={hasSearch} onOpen={setQuickView} />
+              ) : (<>
+                {filters.category !== SERVICE_CATEGORY && <ListingSection kind="product" title={filters.category || "Products"} items={nonFoodItems} hasSearch={hasSearch} onOpen={setQuickView} />}
+                {(!filters.category || filters.category === SERVICE_CATEGORY) && <ListingSection kind="service" title="Services" items={serviceItems} hasSearch={hasSearch} onOpen={setQuickView} />}
+              </>)}
             </>}
-          </div>
-          : <>
-            {filters.category !== SERVICE_CATEGORY && <ListingSection kind="product" title={filters.category || "Products"} items={productItems} hasSearch={hasSearch} onOpen={setQuickView} />}
-            {(!filters.category || filters.category === SERVICE_CATEGORY) && <ListingSection kind="service" title="Services" items={serviceItems} hasSearch={hasSearch} onOpen={setQuickView} />}
-          </>}
-      </div>
+          {(trendingStores.length > 0 || !vendorsLoaded) && <section className="animate-rise">
+            <SectionHeading title="Trending around KNUST" />
+            <div className="group relative">
+              <div ref={trendingRef} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pt-1">
+                {trendingStores.map((business) => <BusinessCard key={business.id} business={business} featured />)}
+                {!vendorsLoaded && <LoadingBusinessCards />}
+                {vendorsLoaded && vendorErr && <p className="card w-full p-5 text-sm text-red-700">{vendorErr}</p>}
+              </div>
+              {trendingStores.length > 1 && <>
+                <button type="button" aria-label="Previous trending stores" onClick={() => moveCarousel(-1)} className="absolute -left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:bg-paper group-hover:grid"><ArrowLeft size={17} /></button>
+                <button type="button" aria-label="Next trending stores" onClick={() => moveCarousel(1)} className="absolute -right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:bg-paper group-hover:grid"><ArrowRight size={17} /></button>
+              </>}
+            </div>
+          </section>}
 
-      {(trendingStores.length > 0 || !vendorsLoaded) && <section className="animate-rise">
-        <SectionHeading title="Trending around KNUST" />
-        <div className="group relative">
-          <div ref={trendingRef} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pt-1">
-            {trendingStores.map((business) => <BusinessCard key={business.id} business={business} featured />)}
-            {!vendorsLoaded && <LoadingBusinessCards />}
-            {vendorsLoaded && vendorErr && <p className="card w-full p-5 text-sm text-red-700">{vendorErr}</p>}
-          </div>
-          {trendingStores.length > 1 && <>
-            <button type="button" aria-label="Previous trending stores" onClick={() => moveCarousel(-1)} className="absolute -left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:bg-paper group-hover:grid"><ArrowLeft size={17} /></button>
-            <button type="button" aria-label="Next trending stores" onClick={() => moveCarousel(1)} className="absolute -right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:bg-paper group-hover:grid"><ArrowRight size={17} /></button>
-          </>}
+          {popularStores.length > 0 && <section>
+            <SectionHeading title="Popular businesses" />
+            <div className="grid gap-4 sm:grid-cols-2">{popularStores.map((business, index) => <div key={business.id} className="animate-rise" style={{ animationDelay: `${index * 55}ms` }}><BusinessCard business={business} /></div>)}</div>
+          </section>}
+
+          {newStores.length > 0 && <section>
+            <SectionHeading title="New storefronts" />
+            <div className="grid gap-4 sm:grid-cols-2">{newStores.map((business, index) => <div key={business.id} className="animate-rise" style={{ animationDelay: `${index * 55}ms` }}><BusinessCard business={business} /></div>)}</div>
+          </section>}
+
+          {vendorsLoaded && !vendorErr && trending.length + popular.length === 0 && <section>
+            <SectionHeading title="Popular businesses" />
+            <p className="card p-5 text-sm text-ink/60">No storefronts yet.</p>
+          </section>}
+          {products && products.length > 0 && <div className="flex justify-center pt-2"><button className="btn-ghost rounded-full px-6" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>You’re all caught up <ArrowDown size={14} className="rotate-180" /></button></div>}
         </div>
-      </section>}
-
-      {popularStores.length > 0 && <section>
-        <SectionHeading title="Popular businesses" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{popularStores.map((business, index) => <div key={business.id} className="animate-rise" style={{ animationDelay: `${index * 55}ms` }}><BusinessCard business={business} /></div>)}</div>
-      </section>}
-
-      {newStores.length > 0 && <section>
-        <SectionHeading title="New storefronts" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{newStores.map((business, index) => <div key={business.id} className="animate-rise" style={{ animationDelay: `${index * 55}ms` }}><BusinessCard business={business} /></div>)}</div>
-      </section>}
-
-      {vendorsLoaded && !vendorErr && trending.length + popular.length === 0 && <section>
-        <SectionHeading title="Popular businesses" />
-        <p className="card p-5 text-sm text-ink/60">No storefronts yet.</p>
-      </section>}
-      {products && products.length > 0 && <div className="flex justify-center pt-2"><button className="btn-ghost rounded-full px-6" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>You’re all caught up <ArrowDown size={14} className="rotate-180" /></button></div>}
+        <aside aria-label="Sponsored" className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
+          <CampusAdCarousel />
+        </aside>
+      </div>
+      <section aria-label="Campus flyers" className="lg:hidden mt-6">
+        <CampusAdCarousel />
+      </section>
       {quickView && <ProductQuickView product={quickView} meta={meta} onClose={closeQuickView} />}
     </div>
   );

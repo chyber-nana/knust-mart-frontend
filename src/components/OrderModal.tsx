@@ -16,21 +16,23 @@ export default function OrderModal({
   onClose,
   hintId,
   showProductLink = false,
+  prefill,
 }: {
   product: OrderProduct;
   meta: Meta | null;
   onClose: () => void;
   hintId?: number;
   showProductLink?: boolean;
+  prefill?: { fulfillment: string; location: string };
 }) {
   const { me } = useAuth();
   const navigate = useNavigate();
   const flags = useFlags();
   const notify = useToast();
-  const [location, setLocation] = useState("");
+  const [location, setLocation] = useState(prefill?.location ?? "");
     // Sellers with no MoMo payout account can't take in-app payment: they meet the buyer in person instead of using a courier.
   const inApp = !flags.escrow || !!product.seller.pays_in_app;
-  const [chosen, setFulfillment] = useState<"courier" | "pickup" | "meetup">(inApp ? "courier" : "meetup");
+  const [chosen, setFulfillment] = useState<"courier" | "pickup" | "meetup">(prefill?.fulfillment === "courier" || prefill?.fulfillment === "pickup" || prefill?.fulfillment === "meetup" ? prefill.fulfillment : inApp ? "courier" : "meetup");
   const fulfillment: "courier" | "pickup" | "meetup" = inApp ? (flags.courier ? (chosen === "meetup" ? "courier" : chosen) : "pickup") : (chosen === "courier" ? "meetup" : chosen);
   const needsPlace = fulfillment === "courier" || fulfillment === "meetup";
   const [error, setError] = useState("");

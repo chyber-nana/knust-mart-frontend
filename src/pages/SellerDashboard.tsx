@@ -8,6 +8,7 @@ import { useRealtime } from "../realtime";
 import { useConfirm } from "../components/ConfirmDialog";
 import ShopHoursCard from "../components/ShopHoursCard";
 import { nextStep } from "../components/NextStep";
+import QuickRestock from "../components/QuickRestock";
 
 interface Stats {
   has_food: boolean;
@@ -454,7 +455,8 @@ export default function SellerDashboard() {
           })}
         </section>
       )}
-
+      <QuickRestock />
+      
       {done.length > 0 && (
         <section aria-label="Recent sales" className="space-y-2">
           <h2 className="font-display text-lg font-bold">Recently delivered</h2>

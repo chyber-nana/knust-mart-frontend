@@ -2,10 +2,12 @@ import { Link } from "react-router-dom";
 import { Heart, MapPin } from "lucide-react";
 import { Card, mediaUrl } from "../api";
 import SellerBadge from "./SellerBadge";
+import OpenPill from "./OpenPill";
 import { KIND_LABEL, KindIcon, kindOf } from "./ListingKind";
 
 export default function ProductCard({ p, onClick }: { p: Card; onClick?: () => void }) {
   const kind = kindOf(p.category);
+  const isFood = p.category === "Food & Snacks";
   const content = <>
       <div className="relative aspect-[4/4.3] overflow-hidden bg-[#ebe9e2]">
         {p.image && <img src={mediaUrl(p.image)} alt={p.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" loading="lazy" onError={(e) => { e.currentTarget.style.opacity = "0"; }} />}
@@ -15,6 +17,12 @@ export default function ProductCard({ p, onClick }: { p: Card; onClick?: () => v
       </div>
       <div className="flex-1 space-y-2 p-3 sm:p-3.5">
         <p className="font-display text-lg font-bold tracking-tight sm:text-xl">GH₵{p.price.toFixed(2)}</p>
+        {isFood && <OpenPill
+          variant="pill"
+          ordering={p.seller.ordering}
+          available_from={p.available_from ?? null}
+          available_until={p.available_until ?? null}
+        />}
         {p.stock != null && p.stock > 0 && p.stock <= 5 && <p className="text-[11px] font-semibold text-red-700">Only {p.stock} left</p>}
         <p className="line-clamp-2 min-h-10 text-[13px] leading-5 text-ink/80">{p.title}</p>
         <p className="flex items-center gap-1 truncate text-[11px] text-ink/50">
