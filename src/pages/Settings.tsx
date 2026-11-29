@@ -35,6 +35,31 @@ function PhoneNotifications() {
   </section>;
 }
 
+function ProductPromotionPreference() {
+  const [enabled, setEnabled] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    api<{ enabled: boolean }>("/notifications/preferences/product-promotions")
+      .then((result) => setEnabled(result.enabled))
+      .catch((cause) => setError((cause as Error).message))
+      .finally(() => setLoaded(true));
+  }, []);
+  const update = async (next: boolean) => {
+    setBusy(true); setError("");
+    try {
+      const result = await api<{ enabled: boolean }>("/notifications/preferences/product-promotions", { method: "PATCH", body: { enabled: next } });
+      setEnabled(result.enabled);
+    } catch (cause) { setError((cause as Error).message); }
+    finally { setBusy(false); }
+  };
+  return <section className="card flex items-center justify-between gap-4 p-4">
+    <div className="min-w-0 flex-1"><h2 className="text-sm font-semibold">Occasional product offers</h2><p className="mt-1 text-xs leading-5 text-ink/60">Receive occasional product spotlights from KNUST Mart. You can turn these off anytime. Order and account alerts are not affected.</p>{error && <p role="alert" className="mt-1 text-xs text-red-700">{error}</p>}</div>
+    <button type="button" disabled={!loaded || busy} onClick={() => void update(!enabled)} aria-pressed={enabled} className={enabled ? "btn-primary shrink-0 px-3 py-2 text-xs" : "btn-ghost shrink-0 px-3 py-2 text-xs"}>{!loaded || busy ? "…" : enabled ? "On" : "Off"}</button>
+  </section>;
+}
+
 export default function Settings() {
   const confirm = useConfirm();
   const { me, logout, refresh } = useAuth();
@@ -130,6 +155,8 @@ export default function Settings() {
       </section>
 
       <PhoneNotifications />
+
+      <ProductPromotionPreference />
 
       <section data-tour="guides" className="card overflow-hidden" aria-labelledby="how-it-works">
         <div className="flex items-center justify-between gap-3 p-4">
