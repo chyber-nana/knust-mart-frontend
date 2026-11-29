@@ -9,7 +9,7 @@ import { useConfirm } from "../components/ConfirmDialog";
 import ShopHoursCard from "../components/ShopHoursCard";
 import { nextStep } from "../components/NextStep";
 
-interface Stats { has_food: boolean; sold_today: number; orders_today: number; coming_tonight: number; on_the_way: number; paid_so_far: number }
+interface Stats { has_food: boolean; sold_today: number; orders_today: number; coming_tonight: number; coming_tomorrow: number; on_the_way: number; paid_so_far: number }
 type WakeLock = { release(): Promise<void> };
 
 const cedi = (n: number) => `GH₵${n.toFixed(2)}`;
@@ -101,7 +101,8 @@ const cancelWith = async (reason: string) => {
   const where = (d: Delivery) => d.fulfillment_type === "courier" ? `Deliver to ${d.dropoff}` : d.dropoff !== d.pickup ? `Take to ${d.dropoff}` : "Buyer will collect";
   const tiles = [
     { label: "Sold today", value: cedi(stats.sold_today), note: `${stats.orders_today} order${stats.orders_today === 1 ? "" : "s"}`, tone: "bg-white" },
-    { label: "Coming tonight", value: cedi(stats.coming_tonight), note: "Delivered, being sent to your MoMo", tone: "bg-green-50" },
+    { label: "Coming tonight", value: cedi(stats.coming_tonight), note: "Delivered. Sent to your MoMo at 10:30pm tonight", tone: "bg-green-50" },
+...(stats.coming_tomorrow > 0 ? [{ label: "Coming tomorrow", value: cedi(stats.coming_tomorrow), note: "Delivered after 10:30pm. Sent tomorrow night", tone: "bg-green-50" }] : []),
     { label: "Still on the way", value: cedi(stats.on_the_way), note: "Sent after the buyer gets it", tone: "bg-amber-50" },
     { label: "Paid to you so far", value: cedi(stats.paid_so_far), note: "Total sent to your MoMo", tone: "bg-white" },
   ];
