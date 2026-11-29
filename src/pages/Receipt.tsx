@@ -25,6 +25,8 @@ interface R {
   buyer_id: string | null;
   qr_token: string | null;
   pin_code: string | null;
+  pickup_code?: string | null; 
+  ready_at?: string | null;
   reviewed?: boolean;
   released?: boolean;
   choose_courier?: boolean;
@@ -156,6 +158,12 @@ export default function Receipt() {
         <p className="text-sm font-semibold">Can you fulfill this order?</p>
         <button type="button" disabled={busy} onClick={() => void respondToOrder(true)} className="btn-primary w-full">Yes, I have it</button>
         <button type="button" disabled={busy} onClick={() => void respondToOrder(false)} className="btn-ghost w-full">Mark unavailable</button>
+      </div>}
+      {r.pickup_code && <div className="card mb-4 rounded-2xl p-5 text-center">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/55">Show this code at the shop</p>
+      <p className="mt-1 font-display text-4xl font-bold tracking-[0.28em] text-brand">{r.pickup_code}</p>
+      {r.ready_at && <p className="mt-2 text-sm font-semibold">Ready at {new Date(r.ready_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>}
+      <p className="mt-1 text-[11px] text-ink/45">Only show it when you are collecting your food.</p>
       </div>}
       {r.fulfillment_type === "pickup" && r.role === "buyer" && r.status === "ready_for_pickup" && <button type="button" disabled={busy} onClick={() => void confirmPickup()} className="btn-primary mb-4 w-full">{busy ? "Confirming…" : "I picked it up"}</button>}
       {r.fulfillment_type === "courier" && r.role === "buyer" && (r.status === "in_transit" || done) && <div className="card rounded-2xl p-5 text-center sm:p-7">
