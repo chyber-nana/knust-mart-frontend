@@ -6,6 +6,7 @@ import { api, Meta, mediaUrl, upload } from "../api";
 import { useAuth } from "../auth";
 import SellerBadge from "../components/SellerBadge";
 import LocationPicker from "../components/LocationPicker";
+import MealWindow from "../components/MealWindow";
 import PhotoTiles from "../components/PhotoTiles";
 import ImageCropDialog from "../components/ImageCropDialog";
 import { KIND_LABEL, KindIcon, ListingKind, SERVICE_CATEGORY } from "../components/ListingKind";
@@ -23,7 +24,7 @@ export default function Sell() {
   const [queue, setQueue] = useState<File[]>([]);
   const [cropSrc, setCropSrc] = useState("");
   const [images, setImages] = useState<string[]>([]);
-  const [f, setF] = useState({ title: "", description: "", price: "", category: "", condition: "", hall_location: "", stock: "" });
+  const [f, setF] = useState({ title: "", description: "", price: "", category: "", condition: "", hall_location: "", stock: "", available_from: "", available_until: "" });
   const [colors, setColors] = useState<string[]>([]);
   const [sizes, setSizes] = useState<string[]>([]);
   const [err, setErr] = useState("");
@@ -118,6 +119,7 @@ export default function Sell() {
           <input className="input" type="number" min="0" step="0.01" placeholder={isService ? "Starting price (GH₵)" : "Price (GH₵)"} value={f.price} onChange={set("price")} />
           {!isService && <select className="input" value={f.category} onChange={set("category")}><option value="">Category</option>{productCategories.map((c) => <option key={c}>{c}</option>)}</select>}
           {!isService && <select className="input" value={f.condition} onChange={set("condition")}><option value="">Condition</option>{meta.conditions.map((c) => <option key={c}>{c}</option>)}</select>}
+          {f.category === "Food & Snacks" && <MealWindow from={f.available_from} until={f.available_until} onChange={(k, v) => setF((c) => ({ ...c, [k]: v }))} />}
           {!isService && <input className="input" type="number" min="1" step="1" placeholder="Units in stock (you can change this later)" value={f.stock} onChange={set("stock")} />}
           {!isService && <>
           <OptionChips label="Colours available" hint="Optional. Tap what you have, or skip." value={colors} onChange={setColors} suggestions={COLOR_SUGGESTIONS} />

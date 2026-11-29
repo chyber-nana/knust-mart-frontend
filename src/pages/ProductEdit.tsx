@@ -3,6 +3,7 @@ import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, Meta, mediaUrl, upload } from "../api";
 import LocationPicker from "../components/LocationPicker";
+import MealWindow from "../components/MealWindow";
 import PhotoTiles from "../components/PhotoTiles";
 
 interface ProductData {
@@ -16,6 +17,8 @@ interface ProductData {
   stock: number | null;
   colors?: string[];
   sizes?: string[];
+  available_from?: string | null;
+  available_until?: string | null;
   images: string[];
 }
 
@@ -24,7 +27,7 @@ export default function ProductEdit() {
   const nav = useNavigate();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [images, setImages] = useState<string[]>([]);
-  const [form, setForm] = useState({ title: "", description: "", price: "", category: "", condition: "", hall_location: "", stock: "" });
+  const [form, setForm] = useState({ title: "", description: "", price: "", category: "", condition: "", hall_location: "", stock: "", available_from: "", available_until: "" });
   const [colors, setColors] = useState<string[]>([]);
   const [sizes, setSizes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -46,6 +49,8 @@ export default function ProductEdit() {
           condition: product.condition ?? "",
           hall_location: product.hall_location ?? "",
           stock: product.stock == null ? "" : String(product.stock),
+          available_from: product.available_from ?? "",
+          available_until: product.available_until ?? "",
         });
       })
       .catch((x) => setErr((x as Error).message));
@@ -93,6 +98,7 @@ export default function ProductEdit() {
         <input className="input" type="number" min="0.01" step="0.01" placeholder="Price (GH₵)" value={form.price} onChange={set("price")} required />
         <select className="input" value={form.category} onChange={set("category")} required>{meta?.categories.map((category) => <option key={category}>{category}</option>)}</select>
         {!isService && <>
+          {form.category === "Food & Snacks" && <MealWindow from={form.available_from} until={form.available_until} onChange={(k, v) => setForm((c) => ({ ...c, [k]: v }))} />}
           <label className="block text-sm font-semibold">Units in stock
             <input className="input mt-1 font-normal" type="number" min="0" step="1" value={form.stock} onChange={set("stock")} required />
             <span className="text-xs font-normal text-ink/55">Units still available to order. Update this whenever you restock. At 0 the listing closes.</span>
