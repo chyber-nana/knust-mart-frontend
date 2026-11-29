@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Outlet } from "react-router-dom";
-import { Award, LayoutDashboard, LifeBuoy, Megaphone, Users } from "lucide-react";
+import { Award, BellRing, LayoutDashboard, LifeBuoy, Megaphone, Users } from "lucide-react";
 import { useAuth } from "../auth";
 
 const FEATURES = [
@@ -7,6 +7,7 @@ const FEATURES = [
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/appeals", label: "Appeals", icon: LifeBuoy },
   { to: "/admin/ads", label: "Flyers", icon: Megaphone },
+  { to: "/admin/notifications", label: "Notifications", icon: BellRing },
   { to: "/admin/badges", label: "Badges", icon: Award },
 ];
 

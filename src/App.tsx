@@ -13,6 +13,7 @@ import StoreActivated from "./pages/StoreActivated";
 import Appeals from "./pages/Appeals";
 import AdminAppeals from "./pages/AdminAppeals";
 import AdminAds from "./pages/AdminAds";
+import AdminNotifications from "./pages/AdminNotifications";
 import AdminBadges from "./pages/AdminBadges";
 import AdminUsers from "./pages/AdminUsers";
 import GuidedTour from "./components/GuidedTour";
@@ -221,6 +222,7 @@ export default function App() {
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/appeals" element={<AdminAppeals />} />
             <Route path="/admin/ads" element={<AdminAds />} />
+            <Route path="/admin/notifications" element={<AdminNotifications />} />
             <Route path="/admin/badges" element={<AdminBadges />} />
             <Route path="/admin/users" element={<AdminUsers />} />
           </Route>

@@ -74,7 +74,7 @@ export default function AdminDashboard() {
         <section aria-label="Admin features">
           <h2 className="mb-3 font-display text-lg font-bold">Manage</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[["/admin/users", "Users & businesses", "Search, suspend, ban, restore"], ["/admin/appeals", "Appeals", "Review suspension appeals"], ["/admin/ads", "Campus flyers", "Manage homepage flyers"], ["/admin/badges", "Badges", "Award and edit badges"]].map(([to, t, d]) =>
+            {[["/admin/users", "Users & businesses", "Search, suspend, ban, restore"], ["/admin/appeals", "Appeals", "Review suspension appeals"], ["/admin/ads", "Campus flyers", "Manage homepage flyers"], ["/admin/notifications", "Notifications", "Send announcements and manage product spotlights"], ["/admin/badges", "Badges", "Award and edit badges"]].map(([to, t, d]) =>
               <Link key={to} to={to} className="card rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-md"><p className="text-sm font-semibold">{t}</p><p className="mt-1 text-xs text-ink/60">{d}</p></Link>)}
           </div>
         </section>
