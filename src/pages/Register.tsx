@@ -2,6 +2,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Eye, EyeOff, GraduationCap, Store } from "lucide-react";
 import { api } from "../api";
+import { signupAttribution } from "../analytics";
 import AuthLayout from "../components/AuthLayout";
 import ChangeEmailForm from "../components/ChangeEmailForm";
 import KnustSplash from "../components/KnustSplash";
@@ -97,7 +98,7 @@ export default function Register() {
         body: {
           full_name: fullName.trim(), email: normalizedEmail, phone_number: phone.trim(),
           password, confirm_password: confirmPassword,
-          terms_accepted: termsAccepted, terms_version: CURRENT_TERMS_VERSION,
+          terms_accepted: termsAccepted, terms_version: CURRENT_TERMS_VERSION, ...signupAttribution(),
         },
       });
       toast("Account created", studentEmail ? "Check your student email for the verification code." : "Check your email for the verification link.");

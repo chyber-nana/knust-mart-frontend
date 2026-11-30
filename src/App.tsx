@@ -14,9 +14,11 @@ import Appeals from "./pages/Appeals";
 import AdminAppeals from "./pages/AdminAppeals";
 import AdminAds from "./pages/AdminAds";
 import AdminNotifications from "./pages/AdminNotifications";
+import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminBadges from "./pages/AdminBadges";
 import AdminUsers from "./pages/AdminUsers";
 import GuidedTour from "./components/GuidedTour";
+import Tracker from "./components/Tracker";
 import PushPrompt from "./components/PushPrompt";
 import WhatsAppPopup from "./components/WhatsAppPopup";
 import AdminShell from "./pages/AdminShell";
@@ -202,7 +204,9 @@ function StandaloneLayout() {
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <Tracker />
+      <Routes>
       <Route element={<StandaloneLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -223,6 +227,7 @@ export default function App() {
             <Route path="/admin/appeals" element={<AdminAppeals />} />
             <Route path="/admin/ads" element={<AdminAds />} />
             <Route path="/admin/notifications" element={<AdminNotifications />} />
+            <Route path="/admin/analytics" element={<AdminAnalytics />} />
             <Route path="/admin/badges" element={<AdminBadges />} />
             <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
@@ -243,5 +248,6 @@ export default function App() {
         </Route>
       </Route>
     </Routes>
+    </>
   );
 }

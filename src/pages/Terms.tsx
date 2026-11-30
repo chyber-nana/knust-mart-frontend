@@ -37,6 +37,7 @@ const clauses = [
       "We use information you submit, including account and listing details, transaction records, and messages, to operate KNUST Mart, connect transaction participants, provide support, protect the service, and handle reports and disputes. Information needed to arrange an order may be shown to the people involved in that order.",
       "Chat messages are stored and are not end-to-end encrypted. Authorized personnel may review relevant messages when handling support requests, safety concerns, suspected fraud, or disputes. We do not promise that chats are private from the other participant. Do not send sensitive personal information unless it is necessary for the transaction.",
       "We use reasonable safeguards to protect information, but no online service can guarantee absolute security. We may retain records for as long as needed for service, safety, dispute-resolution, and legal purposes, and disclose information where required by law or appropriately necessary to protect users and the service.",
+      "We count visits anonymously, with no personal data, to see which campaigns work.",
     ],
   },
   {
