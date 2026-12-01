@@ -13,6 +13,7 @@ interface AdminUser {
   user_type: string;
   is_verified_student: boolean;
   is_email_verified: boolean;
+  phone_verified?: boolean;
   is_verified: boolean;
   is_courier: boolean;
   is_banned: boolean;
@@ -257,6 +258,7 @@ function UserDrawer({ user, detail, locked, busy, onClose, onModerate, onAnonymi
           </dl>
           <div className="flex flex-wrap gap-1.5">
             <Verify ok={user.is_email_verified} label="Email" />
+            <Verify ok={!!user.phone_verified} label="Phone" />
             <Verify ok={user.is_verified_student} label="Student" />
             <Verify ok={user.is_verified} label="Profile" />
           </div>
@@ -476,6 +478,7 @@ export default function AdminUsers() {
                 <Avatar user={u} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{u.full_name}</span>
+                  {u.phone_verified && <span className="mt-1 inline-flex rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">Phone verified</span>}
                   <span className="block truncate text-xs text-ink/55">{u.email}</span>
                   {u.store_name && <span className="mt-0.5 flex items-center gap-1 text-xs text-ink/60"><Building2 size={12} aria-hidden="true" /><span className="truncate">{u.store_name}</span></span>}
                 </span>

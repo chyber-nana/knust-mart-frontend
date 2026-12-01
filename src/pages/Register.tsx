@@ -116,6 +116,9 @@ return (
       <div className="mb-7">
         <h1 className="font-display text-3xl font-bold tracking-tight">Create your account</h1>
         <p className="mt-2 text-sm text-ink/65">We verify every account so buyers and sellers on campus can trust each other.</p>
+        <Link to="/register/phone" className="mb-6 mt-4 block rounded-2xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm font-semibold text-brand">
+          🍲 Selling food? Sign up with just your phone number →
+        </Link>
       </div>
 
       <Step n={1} title="Account type" state={state(1)} onEdit={step === 2 ? () => setStep(1) : undefined}
@@ -183,7 +186,6 @@ return (
           }} />
         </div>
       </Step>
-
       <p className="mt-8 text-center text-sm text-ink/65">Already registered? <Link to="/login" className="font-semibold text-brand hover:underline">Sign in</Link></p>
     </AuthLayout>
   );

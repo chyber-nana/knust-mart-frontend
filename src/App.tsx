@@ -6,8 +6,10 @@ import { CircleUserRound, Compass, LayoutDashboard, MessageCircle, PackageCheck,
 import { useAuth } from "./auth";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import PhoneSignup from "./pages/PhoneSignup";
 import Verify from "./pages/Verify";
 import ForgotPassword from "./pages/ForgotPassword";
+import PhoneReset from "./pages/PhoneReset";
 import CreateBusiness from "./pages/CreateBusiness";
 import StoreActivated from "./pages/StoreActivated";
 import Appeals from "./pages/Appeals";
@@ -210,9 +212,11 @@ export default function App() {
       <Route element={<StandaloneLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/phone" element={<PhoneSignup />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/verify" element={<Verify />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/forgot-password/phone" element={<PhoneReset />} />
         <Route path="/appeals" element={<Appeals />} />
       </Route>
       <Route element={<PublicLayout />}>

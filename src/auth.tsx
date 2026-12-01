@@ -30,8 +30,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
   useEffect(() => { refresh().finally(() => setLoading(false)); }, []);
-  const login = async (email: string, password: string) => {
-    const r = await api<{ access_token: string; scope?: string }>("/auth/login", { method: "POST", body: { email, password } });
+  const login = async (identifier: string, password: string) => {
+    const phoneLogin = !identifier.includes("@");
+    const r = await api<{ access_token: string; scope?: string }>(
+      phoneLogin ? "/auth/phone/login" : "/auth/login",
+      { method: "POST", body: phoneLogin ? { phone: identifier, password } : { email: identifier, password } },
+    );
     if (r.scope === "appeal") {
       localStorage.setItem("token", r.access_token);
       setMe(null);

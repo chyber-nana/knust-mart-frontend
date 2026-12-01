@@ -49,7 +49,9 @@ export default function ForgotPassword() {
     if (password !== confirmPassword) { setErr("Passwords do not match."); return; }
     setBusy(true);
     try {
-      await api("/auth/reset-password", { method: "POST", body: { email: normalizedEmail, otp_code: code, new_password: password } });
+      await api("/auth/reset-password", {
+        method: "POST", body: { email: normalizedEmail, otp_code: code, new_password: password },
+      });
       toast("Password updated", "You can sign in with your new password.");
       nav("/login", { replace: true });
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
