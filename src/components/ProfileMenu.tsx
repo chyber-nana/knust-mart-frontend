@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth";
 import Avatar from "./Avatar";
-import OrdersDot from "./OrdersDot";
 
 function readTheme(): "light" | "dark" {
   if (typeof window === "undefined") return "light";
@@ -94,7 +93,7 @@ export default function ProfileMenu({
     >
       {variant === "sheet" ? (
         <>
-          <span className="relative">{me.store_name ? <Store size={19} aria-hidden="true" /> : <CircleUserRound size={19} aria-hidden="true" />}<OrdersDot /></span>
+          <span className="relative">{me.store_name ? <Store size={19} aria-hidden="true" /> : <CircleUserRound size={19} aria-hidden="true" />}</span>
           <span>Me</span>
         </>
       ) : me.store_name ? <Store size={16} aria-hidden="true" /> : <CircleUserRound size={16} aria-hidden="true" />}
@@ -135,19 +134,13 @@ export default function ProfileMenu({
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-2 py-2 text-sm">
-        <Row icon={<PackageCheck size={16} />} label="My orders" onClick={() => go("/orders")} active={location.pathname.startsWith("/orders")} />
         <Row icon={<MessageCircle size={16} />} label="Inbox" onClick={() => go("/inbox")} active={location.pathname.startsWith("/inbox")} />
-        <Row icon={<Building2 size={16} />} label="My storefront" onClick={() => go(`/vendors/${me.id}`)} active={location.pathname === `/vendors/${me.id}`} />
+        <Row icon={<Building2 size={16} />} label="My listings" onClick={() => go(`/vendors/${me.id}`)} active={location.pathname === `/vendors/${me.id}`} />
         <Row icon={<Cog size={16} />} label="Settings" onClick={() => go("/settings")} active={location.pathname === "/settings"} />
-        {me.is_courier && (
-          <Row icon={<Truck size={16} />} label="Courier board" onClick={() => go("/courier")} active={location.pathname === "/courier"} />
-        )}
 
-        {visibleSelling && (
+        {me && (
           <Section label="Selling">
-            <Row icon={<LayoutDashboard size={16} />} label="Dashboard" onClick={() => go("/dashboard")} active={location.pathname === "/dashboard"} />
             <Row icon={<Plus size={16} />} label="Add a listing" onClick={() => go("/sell")} active={location.pathname === "/sell"} />
-            <Row icon={<Receipt size={16} />} label="Sold items" onClick={() => go("/sales")} active={location.pathname === "/sales"} />
           </Section>
         )}
 

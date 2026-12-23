@@ -2,7 +2,7 @@ import { useFlags } from "./flags";
 import AppPrompt from "./components/AppPrompt";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { CircleUserRound, Compass, LayoutDashboard, MessageCircle, PackageCheck, Truck } from "lucide-react";
+import { CircleUserRound, Compass, MessageCircle, Plus } from "lucide-react";
 import { useAuth } from "./auth";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -10,8 +10,6 @@ import PhoneSignup from "./pages/PhoneSignup";
 import Verify from "./pages/Verify";
 import ForgotPassword from "./pages/ForgotPassword";
 import PhoneReset from "./pages/PhoneReset";
-import CreateBusiness from "./pages/CreateBusiness";
-import StoreActivated from "./pages/StoreActivated";
 import Appeals from "./pages/Appeals";
 import AdminAppeals from "./pages/AdminAppeals";
 import AdminAds from "./pages/AdminAds";
@@ -27,30 +25,18 @@ import AdminShell from "./pages/AdminShell";
 import AdminDashboard from "./pages/AdminDashboard";
 import Inbox from "./pages/Inbox";
 import InboxBadge from "./components/InboxBadge";
-import OrdersDot from "./components/OrdersDot";
-import SalesPage from "./pages/Sales";
-import SellerDashboard from "./pages/SellerDashboard";
-import DashboardHome from "./components/DashboardHome";
 import Chat from "./pages/Chat";
-import ReviewOrder from "./pages/ReviewOrder";
 import Browse from "./pages/Browse";
 import ProductDetail from "./pages/ProductDetail";
 import Sell from "./pages/Sell";
 import Vendor from "./pages/Vendor";
-import EditStore from "./pages/EditStore";
-import Orders from "./pages/Orders";
-import Receipt from "./pages/Receipt";
-import CourierBoard from "./pages/CourierBoard";
-import CourierActivity from "./pages/CourierActivity";
 import NotificationCenter from "./components/NotificationCenter";
-import OrderAlerts from "./components/OrderAlerts";
 import ProfileMenu from "./components/ProfileMenu";
 import ThemeToggle from "./components/ThemeToggle";
 import Settings from "./pages/Settings";
 import Terms from "./pages/Terms";
 import DirectChat from "./pages/DirectChat";
 import ProductEdit from "./pages/ProductEdit";
-import MomoReminder from "./components/MomoReminder";
 
 function PublicLayout() {
   const { me, appealOnly, loading } = useAuth();
@@ -133,7 +119,6 @@ function PublicLayout() {
           </Link>
           <div className="ml-auto flex items-center gap-2">
             {me && <NotificationCenter />}
-            {me?.is_courier && flags.courier && <Link data-tour="courier" to="/courier" aria-label="Courier" title="Courier" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-white/80 transition hover:text-brand ${location.pathname === "/courier" ? "text-brand" : "text-ink/70"}`}><Truck size={17} /></Link>}
             {appealOnly && <Link to="/appeals" className="rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold">Account appeal</Link>}
             {loading ? <span className="h-8 w-16 animate-pulse rounded-full bg-line/60" /> : !me && !appealOnly
               ? <div className="flex items-center gap-2"><Link to="/login" className="whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold text-ink/70 hover:text-ink sm:px-3">Sign in</Link><Link to="/register" className="whitespace-nowrap rounded-full bg-brand px-3 py-2 text-xs font-bold text-white transition hover:bg-brand/90 sm:px-4">Join campus</Link></div>
@@ -143,24 +128,15 @@ function PublicLayout() {
       </header>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-8 sm:py-7 lg:px-12"><div key={location.pathname} className="page-enter"><Outlet /></div></main>
       <AppPrompt />
-      {me && <OrderAlerts />}
       <nav aria-label="Main navigation" className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-[var(--surface)] px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(28,27,23,.06)] md:static md:mx-auto md:mt-4 md:flex md:w-full md:max-w-[1600px] md:justify-center md:gap-10 md:border-0 md:bg-transparent md:px-12 md:pb-4 md:pt-0 md:shadow-none">
         <div className="mx-auto flex max-w-md items-center justify-around md:max-w-none md:justify-center md:gap-10">
           <Link to="/" className={navClass("/")}><Compass size={19} /><span>Explore</span></Link>
           {me ? (
-            isVendor ? (
-              <>
-                <Link to="/dashboard" className={navClass("/dashboard")}><LayoutDashboard size={19} /><span>Dashboard</span></Link>
-                <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
-                <ProfileMenu variant="sheet" />
-              </>
-            ) : (
-              <>
-                <Link to="/orders" className={navClass("/orders")}><span className="relative"><PackageCheck size={19} /><OrdersDot /></span><span>Orders</span></Link>
-                <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
-                <ProfileMenu variant="sheet" />
-              </>
-            )
+            <>
+              <Link to="/sell" className={navClass("/sell")}><Plus size={19} /><span>Sell</span></Link>
+              <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
+              <ProfileMenu variant="sheet" />
+            </>
           ) : (
             <Link to="/login" className={navClass("/login")}><CircleUserRound size={19} /><span>Sign in</span></Link>
           )}
@@ -168,17 +144,9 @@ function PublicLayout() {
       </nav>
       <GuidedTour />
       <PushPrompt />
-      <DashboardHome />
-      <MomoReminder />
       <WhatsAppPopup />
     </div>
   );
-}
-
-function CourierGate({ children }: { children: ReactNode }) {
-  const flags = useFlags();
-  if (!flags.ready) return null;
-  return flags.courier ? <>{children}</> : <div className="mx-auto max-w-md py-16 text-center"><h1 className="font-display text-2xl font-bold">Courier delivery is coming soon</h1><p className="mt-2 text-sm text-ink/60">For now, all orders are pickup. Meet the seller, check the item, and pay on the spot.</p><Link to="/" className="btn-primary mt-5 inline-flex">Back to browsing</Link></div>;
 }
 
 function RequireAuth() {
@@ -187,12 +155,6 @@ function RequireAuth() {
   if (loading) return <p className="p-6 text-sm">Loading…</p>;
   if (!me) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <Outlet />;
-}
-
-function RequireStore({ children }: { children: ReactNode }) {
-  const { me } = useAuth();
-  if (!me?.store_active) return <Navigate to="/store/create" replace />;
-  return <>{children}</>;
 }
 
 function StandaloneLayout() {
@@ -237,20 +199,10 @@ export default function App() {
           </Route>
           <Route path="/sell" element={<Sell />} />
           <Route path="/products/:id/edit" element={<ProductEdit />} />
-          <Route path="/store/create" element={<CreateBusiness />} />
-          <Route path="/store/activated" element={<StoreActivated />} />
-          <Route path="/store/edit" element={<RequireStore><EditStore /></RequireStore>} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/sales" element={<SalesPage />} />
-          <Route path="/dashboard" element={<SellerDashboard />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/orders/:id/review" element={<ReviewOrder />} />
-          <Route path="/orders/:id" element={<Receipt />} />
-          <Route path="/courier/history" element={<CourierGate><CourierActivity mode="history" /></CourierGate>} />
-          <Route path="/courier/payouts" element={<CourierGate><CourierActivity mode="payouts" /></CourierGate>} />
-          <Route path="/courier" element={<CourierGate><CourierBoard /></CourierGate>} />
         </Route>
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </>
   );

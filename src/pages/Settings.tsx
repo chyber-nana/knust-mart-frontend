@@ -11,7 +11,6 @@ import PasswordChecklist, { isStrongPassword } from "../components/PasswordCheck
 import ThemeToggle from "../components/ThemeToggle";
 import LocationPicker from "../components/LocationPicker";
 import { useFlags } from "../flags";
-import MomoForm from "../components/MomoForm";
 import { useConfirm } from "../components/ConfirmDialog";
 
 function PhoneNotifications() {
@@ -192,16 +191,6 @@ export default function Settings() {
           <span className="flex-1"><span className="block text-sm font-semibold">My storefront</span><span className="text-xs text-ink/60">View your public store</span></span>
           <span aria-hidden="true" className="text-ink/40">›</span>
         </Link>
-        <Link data-tour="create-business" to={me?.store_active ? "/store/edit" : "/store/create"} className="flex items-center gap-3 p-4 transition hover:bg-paper">
-          <Building2 size={19} className="text-brand" />
-          <span className="flex-1"><span className="block text-sm font-semibold">{me?.store_active ? "Edit storefront" : "Create your business"}</span><span className="text-xs text-ink/60">{me?.store_active ? "Update your business details and banner" : "Open a storefront and sell as a business"}</span></span>
-          <span aria-hidden="true" className="text-ink/40">›</span>
-        </Link>
-        {flags.courier && <Link to="/courier" className="flex items-center gap-3 p-4 transition hover:bg-paper">
-          <Truck size={19} className="text-brand" />
-          <span className="flex-1"><span className="block text-sm font-semibold">Courier</span><span className="text-xs text-ink/60">{me?.is_courier ? "Manage delivery jobs" : "Join the student courier network"}</span></span>
-          <span aria-hidden="true" className="text-ink/40">›</span>
-        </Link>}
         <Link to="/terms" className="flex items-center gap-3 p-4 transition hover:bg-paper">
           <FileText size={19} className="text-brand" />
           <span className="flex-1"><span className="block text-sm font-semibold">Terms and Conditions</span><span className="text-xs text-ink/60">Review the current terms and business rules</span></span>
@@ -244,7 +233,6 @@ export default function Settings() {
         </ul>
       </section>
 
-      {(flags.escrow || me?.store_active || me?.is_courier || me?.is_admin) && <MomoForm />}
 
       <form onSubmit={saveContacts} className="card space-y-3 p-4 sm:p-5">
         <div><h2 className="font-display text-lg font-bold">Seller contact details</h2><p className="mt-1 text-xs text-ink/60">Buyers can use these details from your storefront and product pages.</p></div>

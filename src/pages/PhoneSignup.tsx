@@ -95,7 +95,7 @@ export default function PhoneSignup() {
       });
       await completeAuth(result.access_token);
       toast("Phone verified", "Your KNUST Mart account is ready.");
-      nav("/dashboard", { replace: true });
+      nav("/", { replace: true });
     } catch (caught) {
       setError((caught as Error).message);
     } finally {

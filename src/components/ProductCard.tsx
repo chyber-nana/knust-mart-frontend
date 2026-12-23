@@ -23,7 +23,6 @@ export default function ProductCard({ p, onClick }: { p: Card; onClick?: () => v
           available_from={p.available_from ?? null}
           available_until={p.available_until ?? null}
         />}
-        {p.stock != null && p.stock > 0 && p.stock <= 5 && <p className="text-[11px] font-semibold text-red-700">Only {p.stock} left</p>}
         <p className="line-clamp-2 min-h-10 text-[13px] leading-5 text-ink/80">{p.title}</p>
         <p className="flex items-center gap-1 truncate text-[11px] text-ink/50">
           {kind === "service" ? <KindIcon kind="service" size={12} className="shrink-0" /> : <MapPin size={12} className="shrink-0" />}

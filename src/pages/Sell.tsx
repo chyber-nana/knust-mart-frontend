@@ -1,7 +1,7 @@
 import OptionChips, { COLOR_SUGGESTIONS, SIZE_SUGGESTIONS } from "../components/OptionChips";
 import { ChangeEvent, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { BadgeCheck, MapPin, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { MapPin, X } from "lucide-react";
 import { api, Meta, mediaUrl, upload } from "../api";
 import { useAuth } from "../auth";
 import SellerBadge from "../components/SellerBadge";
@@ -27,6 +27,9 @@ export default function Sell() {
   const [colors, setColors] = useState<string[]>([]);
   const [sizes, setSizes] = useState<string[]>([]);
   const [err, setErr] = useState("");
+  const [wa, setWa] = useState("");
+  useEffect(() => { if (me?.whatsapp_number) setWa((v) => v || me.whatsapp_number!); }, [me?.whatsapp_number]);
+  const waOk = /^\+?[0-9][0-9 ()-]{8,30}$/.test(wa.trim());
   const [busy, setBusy] = useState(false);
   useEffect(() => { api<Meta>("/products/meta").then(setMeta).catch((e) => setErr(e.message)); }, []);
 
@@ -64,20 +67,18 @@ export default function Sell() {
   const isPreview = stepKey === "Preview";
   const productCategories = (meta?.categories ?? []).filter((c) => c !== SERVICE_CATEGORY);
   const publishable = !!kind && images.length > 0 && f.title.trim().length >= 3 && Number(f.price) > 0 &&
-    !!f.category && (isService || (!!f.condition && !!f.hall_location && Number(f.stock) >= 1));
+    !!f.category && waOk && (isService || (!!f.condition && !!f.hall_location));
   const ok = stepKey === "What & photos"
     ? !!kind && images.length > 0
     : stepKey === "Details"
-      ? f.title.trim().length >= 3 && Number(f.price) > 0 && !!f.category && (isService || (!!f.condition && Number(f.stock) >= 1 && !!f.hall_location))
+      ? f.title.trim().length >= 3 && Number(f.price) > 0 && !!f.category && waOk && (isService || (!!f.condition && !!f.hall_location))
       : publishable;
 
   const publish = async () => {
     setBusy(true); setErr("");
-    try { const r = await api<{ id: string }>("/products", { method: "POST", body: { ...f, condition: isService ? null : f.condition, hall_location: isService ? null : f.hall_location, stock: isService ? null : Number(f.stock), price: Number(f.price), image_urls: images, colors: isService ? [] : colors, sizes: isService ? [] : sizes } }); nav(`/products/${r.id}?published=1`); }
+    try { const r = await api<{ id: string }>("/products", { method: "POST", body: { ...f, condition: isService ? null : f.condition, hall_location: isService ? null : f.hall_location, stock: isService ? null : 1, whatsapp_number: wa.trim(), price: Number(f.price), image_urls: images, colors: isService ? [] : colors, sizes: isService ? [] : sizes } }); nav(`/products/${r.id}?published=1`); }
     catch (x) { setErr((x as Error).message); setBusy(false); }
   };
-  const fee = meta && me ? meta.fees[me.user_type] : null;
-  if (me && !me.store_active) return <BusinessRequired />;
   return (
     <><div className="mx-auto max-w-xl">
       <div className="mb-5 flex items-start justify-between gap-3"><h1 className="font-display text-2xl font-bold sm:text-3xl">Create a listing</h1><div className="grid h-11 w-11 shrink-0 place-items-center rounded-[30%] bg-[#e6ebdf] font-display text-xl font-bold text-brand">{step + 1}</div></div>
@@ -119,14 +120,14 @@ export default function Sell() {
           {!isService && <select className="input" value={f.category} onChange={set("category")}><option value="">Category</option>{productCategories.map((c) => <option key={c}>{c}</option>)}</select>}
           {!isService && <select className="input" value={f.condition} onChange={set("condition")}><option value="">Condition</option>{meta.conditions.map((c) => <option key={c}>{c}</option>)}</select>}
           {f.category === "Food & Snacks" && <MealWindow from={f.available_from} until={f.available_until} onChange={(k, v) => setF((c) => ({ ...c, [k]: v }))} />}
-          {!isService && <input className="input" type="number" min="1" step="1" placeholder="Units in stock (you can change this later)" value={f.stock} onChange={set("stock")} />}
+          <input className="input" type="tel" autoComplete="tel" placeholder="WhatsApp number, e.g. 0241234567" value={wa} onChange={(e) => setWa(e.target.value)} maxLength={32} />
+          <p className="text-xs text-ink/60">Anyone viewing your listing can message this number.</p>
           {!isService && <>
           <OptionChips label="Colours available" hint="Optional. Tap what you have, or skip." value={colors} onChange={setColors} suggestions={COLOR_SUGGESTIONS} />
           <OptionChips label="Sizes available" hint="Optional. Tap what you have, or skip." value={sizes} onChange={setSizes} suggestions={SIZE_SUGGESTIONS} />
           </>}
                     {!isService && <LocationPicker value={f.hall_location} onChange={(v) => setF((c) => ({ ...c, hall_location: v }))} placeholder="Where is the item?" />}
           {!isService && <MeetupTip />}
-          {fee && <FeePanel fee={fee} userType={me?.user_type} />}
         </>)}
         {isPreview && meta && (<>
           <div>
@@ -172,25 +173,6 @@ export default function Sell() {
     {cropSrc && <ImageCropDialog key={cropSrc} src={cropSrc} title="product photo" aspect="product" enhanceable onCancel={() => setQueue((q) => q.slice(1))} onApply={uploadCropped} />}
     </>
   );
-}
-
-function BusinessRequired() {
-  return <div className="card mx-auto max-w-xl rounded-2xl p-6 text-center">
-    <h1 className="font-display text-2xl font-bold">Create your business first</h1>
-    <p className="mt-2 text-sm text-ink/70">Vendors sell through a business storefront. It only takes a minute to set up.</p>
-    <Link to="/store/create" className="btn-primary mt-5 inline-flex">Create my business</Link>
-  </div>;
-}
-
-function FeePanel({ fee, userType }: { fee: { listing: number; promotion: number }; userType?: string }) {
-  const business = userType !== undefined || true; // every seller now needs an active business
-  return <div className="flex items-start gap-3 rounded-xl border border-brand/25 bg-brand/5 p-4 text-sm">
-    <BadgeCheck size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-brand" />
-    <div>
-      <p className="font-semibold">{business ? "Your business is active ✓" : "Selling as a verified student ✓"}</p>
-      <p className="mt-0.5 text-ink/70">{fee.listing === 0 ? "Listing is free." : `Listing costs GH₵${fee.listing}.`} It goes live as soon as you publish.</p>
-    </div>
-  </div>;
 }
 
 function MeetupTip() {
