@@ -134,7 +134,6 @@ export default function ProfileMenu({
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-2 py-2 text-sm">
-        <Row icon={<MessageCircle size={16} />} label="Inbox" onClick={() => go("/inbox")} active={location.pathname.startsWith("/inbox")} />
         <Row icon={<Building2 size={16} />} label="My listings" onClick={() => go(`/vendors/${me.id}`)} active={location.pathname === `/vendors/${me.id}`} />
         <Row icon={<Cog size={16} />} label="Settings" onClick={() => go("/settings")} active={location.pathname === "/settings"} />
 

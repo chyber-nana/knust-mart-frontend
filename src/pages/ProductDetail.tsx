@@ -79,6 +79,8 @@ export default function ProductDetail() {
           {p.seller.phone_number && <a className="btn-ghost w-full" href={`tel:${p.seller.phone_number}`}><Phone size={16} />Call seller</a>}
         </div>}
         <button type="button" className="btn-ghost w-full" onClick={() => void share()}>Share this listing</button>
+        {me?.is_admin && !mine && <button type="button" className="btn-danger w-full" disabled={busy} onClick={remove}>Remove listing (admin)</button>}
+        {me?.is_admin && !mine && err && <p role="alert" className="text-sm text-red-700">{err}</p>}
         {actionMessage && !mine && <p role="status" className="text-sm text-brand">{actionMessage}</p>}
         <p className="rounded-2xl border border-[#d6dfcd] bg-[#edf1e8] p-4 text-xs leading-5 text-ink/70"><b className="text-brand">Meet safely.</b> Choose a busy public campus spot such as the Main Library or Student Union Building. Inspect the item before paying.</p>
         {mine && published && (

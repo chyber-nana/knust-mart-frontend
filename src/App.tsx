@@ -129,7 +129,6 @@ function PublicLayout() {
           {me ? (
             <>
               <Link to="/sell" className={navClass("/sell")}><Plus size={19} /><span>Sell</span></Link>
-              <Link to="/inbox" className={navClass("/inbox")}><span className="relative"><MessageCircle size={19} /><InboxBadge /></span><span>Inbox</span></Link>
               <ProfileMenu variant="sheet" />
             </>
           ) : (
