@@ -8,7 +8,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import OpenPill from "../components/OpenPill";
 import { useConfirm } from "../components/ConfirmDialog";
 
-interface Detail extends Card { description: string | null; images: string[]; status: string; colors?: string[]; sizes?: string[] }
+interface Detail extends Card { description: string | null; images: string[]; status: string; whatsapp_taps?: number; colors?: string[]; sizes?: string[] }
 
 export default function ProductDetail() {
   const confirm = useConfirm();
@@ -48,6 +48,20 @@ export default function ProductDetail() {
       } catch { /* the user closed the share sheet */ }
     };
 
+  const countTap = () => {
+    if (!p) return;
+    const key = `km_tap_${p.id}`;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* ignore */ }
+    void api(`/products/${p.id}/whatsapp-tap`, { method: "POST" }).catch(() => undefined);
+  };
+  const toggleFeatured = async () => {
+    if (!p) return;
+    setErr("");
+    try {
+      await api(`/products/${p.id}/featured`, { method: "POST", body: { featured: !p.is_promoted } });
+      setP({ ...p, is_promoted: !p.is_promoted });
+    } catch (e) { setErr((e as Error).message); }
+  };
   const remove = async () => {
     if (!p || !(await confirm({ title: "Delete this listing?", body: "Listings with delivery, chat, or review history cannot be deleted.", confirmLabel: "Delete", danger: true }))) return;
     setBusy(true); setErr("");
@@ -60,7 +74,10 @@ export default function ProductDetail() {
   if (!p) return <p className="text-sm">Loading…</p>;
   const mine = me?.id === p.seller.id;
   return (
-    <div className="grid gap-5 md:grid-cols-[1.05fr_.95fr] md:gap-9">
+    <div className="grid gap-5 pb-20 md:grid-cols-[1.05fr_.95fr] md:gap-9 md:pb-0">
+      {!mine && p.status === "active" && p.seller.whatsapp_number && <div className="fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-30 md:hidden">
+        <a className="btn-primary w-full shadow-xl" onClick={countTap} href={`${whatsappUrl(p.seller.whatsapp_number)}?text=${encodeURIComponent(`Hi, is "${p.title}" on KNUST Mart still available? ${window.location.origin}/products/${p.id}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} />Chat on WhatsApp · GH₵{p.price.toFixed(2)}</a>
+      </div>}
       <div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-line bg-[#eae8e0]">{p.images[big] && <img src={mediaUrl(p.images[big])} alt={p.title} className="h-full w-full object-cover" />}{p.condition && <span className="absolute left-3 top-3 rounded-full border border-white/80 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[.12em]">{p.condition}</span>}</div>
         <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">{p.images.map((u, i) => (
@@ -71,14 +88,16 @@ export default function ProductDetail() {
         <div><p className="mb-2 text-[10px] font-bold uppercase tracking-[.17em] text-gold">{p.category}{p.hall_location && <> <span className="px-1 text-ink/30">/</span> {p.hall_location}</>}</p><h1 className="font-display text-3xl font-bold leading-tight tracking-[-.03em] sm:text-4xl">{p.title}</h1><p className="mt-3 font-display text-3xl font-bold text-brand">GH₵{p.price.toFixed(2)}</p>
           {p.category === "Food & Snacks" && <div className="mt-3"><OpenPill ordering={p.seller.ordering} available_from={p.available_from ?? null} available_until={p.available_until ?? null} variant="pill" /></div>}
         </div>
+        {!mine && p.status === "active" && <div className="space-y-2">
+          {p.seller.whatsapp_number && <a className="btn-primary w-full" onClick={countTap} href={`${whatsappUrl(p.seller.whatsapp_number)}?text=${encodeURIComponent(`Hi, is "${p.title}" on KNUST Mart still available? ${window.location.origin}/products/${p.id}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} />Chat on WhatsApp</a>}
+          {p.seller.phone_number && <a className="btn-ghost w-full" href={`tel:${p.seller.phone_number}`}><Phone size={16} />Call seller</a>}
+        </div>}
         {p.description && <p className="whitespace-pre-line text-sm leading-6 text-ink/70">{p.description}</p>}
         {([["Colours", p.colors], ["Sizes", p.sizes]] as const).map(([label, list]) => list && list.length > 0 && <div key={label} className="flex flex-wrap items-center gap-1.5 text-sm"><span className="font-semibold">{label}:</span>{list.map((v) => <span key={v} className="rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold">{v}</span>)}</div>)}
         <Link to={`/vendors/${p.seller.id}`} className="card flex items-center justify-between rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-md"><span><span className="block text-[10px] font-bold uppercase tracking-wide text-ink/45">Sold by</span><span className="mt-1 block text-sm font-semibold">{p.seller.name}</span></span><SellerBadge type={p.seller.user_type} /></Link>
-        {!mine && p.status === "active" && <div className="space-y-2">
-          {p.seller.whatsapp_number && <a className="btn-primary w-full" href={`${whatsappUrl(p.seller.whatsapp_number)}?text=${encodeURIComponent(`Hi, is "${p.title}" on KNUST Mart still available? ${window.location.origin}/products/${p.id}`)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} />Chat on WhatsApp</a>}
-          {p.seller.phone_number && <a className="btn-ghost w-full" href={`tel:${p.seller.phone_number}`}><Phone size={16} />Call seller</a>}
-        </div>}
         <button type="button" className="btn-ghost w-full" onClick={() => void share()}>Share this listing</button>
+        {me?.is_admin && <button type="button" className="btn-ghost w-full" onClick={() => void toggleFeatured()}>{p.is_promoted ? "Remove from Featured" : "Make Featured"}</button>}
+        {(mine || me?.is_admin) && <p className="rounded-2xl border border-line bg-white p-3 text-center text-sm font-semibold">WhatsApp taps: {p.whatsapp_taps ?? 0}</p>}
         {me?.is_admin && !mine && <button type="button" className="btn-danger w-full" disabled={busy} onClick={remove}>Remove listing (admin)</button>}
         {me?.is_admin && !mine && err && <p role="alert" className="text-sm text-red-700">{err}</p>}
         {actionMessage && !mine && <p role="status" className="text-sm text-brand">{actionMessage}</p>}

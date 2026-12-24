@@ -27,9 +27,7 @@ export default function CampusAdCarousel() {
         .then(setAds)
         .catch((e) => setError((e as Error).message));
     };
-    loadAds();
-    const refresh = window.setInterval(loadAds, 60_000);
-    return () => window.clearInterval(refresh);
+    loadAds(); // once per visit, so an idle tab lets the database sleep
   }, []);
 
   useEffect(() => {

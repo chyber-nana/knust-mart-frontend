@@ -9,6 +9,7 @@ import { KindIcon, ListingKind, SERVICE_CATEGORY } from "../components/ListingKi
 import ProductQuickView from "../components/ProductQuickView";
 
 const FOOD_CATEGORY = "Food & Snacks";
+const CATEGORY_ICONS: Record<string, string> = { Textbooks: "📚", Electronics: "📱", "Food & Snacks": "🍲", "Room Essentials": "🛏️", Fashion: "👗", Services: "✂️", Other: "✨" };
 
 type Filters = { q: string; category: string; condition: string; location: string; max_price: string; sellers: "all" | "student" };
 
@@ -138,13 +139,12 @@ export default function Browse() {
 
   return (
     <div className="space-y-6 pb-8">
-      <section className="market-hero relative z-20 rounded-[1.65rem] border border-line bg-[#e8eddf] px-4 py-5 sm:px-8 sm:py-7 lg:px-11">
+      <section className="market-hero relative z-20 rounded-[1.65rem] border border-line bg-[#e8eddf] px-4 py-4 sm:px-8 sm:py-5 lg:px-11">
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
           <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full border-[34px] border-white/40 sm:h-72 sm:w-72" />
         </div>
         <div className={`relative z-10 max-w-2xl ${filterOpen || (searchFocused && filters.q.trim()) ? "z-40" : ""}`}>
           <h1 className="max-w-xl font-display text-2xl font-bold leading-[1.06] tracking-[-.045em] sm:text-4xl">Buy from students on campus</h1>
-          <p className="mt-2 text-sm text-ink/70">Find it here, then chat with the seller on WhatsApp.</p>
           <Link to="/sell" className="btn-primary mt-3 inline-flex">Sell something</Link>
           <div className="relative mt-4" ref={searchRef}>
             <div className="flex items-center gap-2 rounded-2xl border border-white/90 bg-white p-2 shadow-sm focus-within:ring-2 focus-within:ring-brand/50">
@@ -238,10 +238,12 @@ export default function Browse() {
           >
             <Utensils size={13} aria-hidden="true" />Food on campus
           </button>
-          {meta?.categories.map((category, index) => <button key={category} onClick={() => update("category", filters.category === category ? "" : category)} className={`category-pill ${filters.category === category ? "category-pill-active" : ""}`} style={{ animationDelay: `${index * 45}ms` }}>{category}</button>)}
+          {meta?.categories.map((category, index) => <button key={category} onClick={() => update("category", filters.category === category ? "" : category)} className={`category-pill ${filters.category === category ? "category-pill-active" : ""}`} style={{ animationDelay: `${index * 45}ms` }}><span aria-hidden="true">{CATEGORY_ICONS[category] ?? "🛍️"}</span>{category}</button>)}
           {!meta && [1, 2, 3, 4].map((key) => <span key={key} className="h-10 w-28 animate-pulse rounded-full bg-line/60" />)}
         </div>
       </section>
+
+      <CampusAdCarousel />
 
       <div>
         <div className="space-y-8">
