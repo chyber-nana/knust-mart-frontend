@@ -9,7 +9,6 @@ import { KindIcon, ListingKind, SERVICE_CATEGORY } from "../components/ListingKi
 import ProductQuickView from "../components/ProductQuickView";
 
 const FOOD_CATEGORY = "Food & Snacks";
-const CATEGORY_ICONS: Record<string, string> = { Textbooks: "📚", Electronics: "📱", "Food & Snacks": "🍲", "Room Essentials": "🛏️", Fashion: "👗", Services: "✂️", Other: "✨" };
 
 type Filters = { q: string; category: string; condition: string; location: string; max_price: string; sellers: "all" | "student" };
 
@@ -238,7 +237,7 @@ export default function Browse() {
           >
             <Utensils size={13} aria-hidden="true" />Food on campus
           </button>
-          {meta?.categories.map((category, index) => <button key={category} onClick={() => update("category", filters.category === category ? "" : category)} className={`category-pill ${filters.category === category ? "category-pill-active" : ""}`} style={{ animationDelay: `${index * 45}ms` }}><span aria-hidden="true">{CATEGORY_ICONS[category] ?? "🛍️"}</span>{category}</button>)}
+          {meta?.categories.map((category, index) => <button key={category} onClick={() => update("category", filters.category === category ? "" : category)} className={`category-pill ${filters.category === category ? "category-pill-active" : ""}`} style={{ animationDelay: `${index * 45}ms` }}>{category}</button>)}
           {!meta && [1, 2, 3, 4].map((key) => <span key={key} className="h-10 w-28 animate-pulse rounded-full bg-line/60" />)}
         </div>
       </section>
