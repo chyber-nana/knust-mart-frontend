@@ -37,11 +37,6 @@ export default function Browse() {
 
   useEffect(() => {
     api<Meta>("/products/meta").then(setMeta).catch((e) => setErr(e.message));
-    Promise.all([
-      api<Business[]>("/vendors?sort=trending").then(setTrending),
-      api<Business[]>("/vendors?sort=popular").then(setPopular),
-      api<Business[]>("/vendors?sort=trending&filter=food").then(setFoodVendors).catch(() => setFoodVendors([])),
-    ]).catch((e) => setVendorErr(e.message)).finally(() => setVendorsLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -148,7 +143,9 @@ export default function Browse() {
           <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full border-[34px] border-white/40 sm:h-72 sm:w-72" />
         </div>
         <div className={`relative z-10 max-w-2xl ${filterOpen || (searchFocused && filters.q.trim()) ? "z-40" : ""}`}>
-          <h1 className="max-w-xl font-display text-2xl font-bold leading-[1.06] tracking-[-.045em] sm:text-4xl">Marketplace</h1>
+          <h1 className="max-w-xl font-display text-2xl font-bold leading-[1.06] tracking-[-.045em] sm:text-4xl">Buy from students on campus</h1>
+          <p className="mt-2 text-sm text-ink/70">Find it here, then chat with the seller on WhatsApp.</p>
+          <Link to="/sell" className="btn-primary mt-3 inline-flex">Sell something</Link>
           <div className="relative mt-4" ref={searchRef}>
             <div className="flex items-center gap-2 rounded-2xl border border-white/90 bg-white p-2 shadow-sm focus-within:ring-2 focus-within:ring-brand/50">
               <Search size={19} className="ml-2 shrink-0 text-ink/45" />
@@ -246,26 +243,7 @@ export default function Browse() {
         </div>
       </section>
 
-      {!hasSearch && !isFoodOnly && foodVendors.length > 0 && (
-        <section className="animate-rise">
-          <div className="mb-3 flex items-end justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-[-.03em] sm:text-[1.7rem]">Food on campus · Open now</h2>
-              <p className="mt-1 text-xs text-ink/55">Food vendors you can order from right now.</p>
-            </div>
-            <button type="button" onClick={() => { update("category", FOOD_CATEGORY); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 rounded-full border border-line bg-white px-4 py-2 text-xs font-bold text-brand">See all food</button>
-          </div>
-          <div ref={foodRailRef} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:gap-4 sm:overflow-visible sm:px-0">
-            {foodVendors.slice(0, 8).map((business) => (
-              <div key={business.id} className="w-[min(78vw,20rem)] shrink-0 snap-start sm:w-[calc(50%-0.5rem)] sm:max-w-none lg:w-[calc(25%-0.75rem)]">
-                <BusinessCard business={business} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="lg:grid lg:grid-cols-[1fr_minmax(0,320px)] lg:gap-6 xl:grid-cols-[1fr_minmax(0,360px)]">
+      <div>
         <div className="space-y-8">
           {(err || productErr) && <p role="alert" className="text-sm text-red-700">{productErr || err}</p>}
           {products === null && !productErr ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4].map((key) => <div key={key} className="h-64 animate-pulse rounded-[1.25rem] bg-line/50" />)}</div>
@@ -288,44 +266,9 @@ export default function Browse() {
                 {(!filters.category || filters.category === SERVICE_CATEGORY) && <ListingSection kind="service" title="Services" items={serviceItems} hasSearch={hasSearch} onOpen={setQuickView} />}
               </>)}
             </>}
-          {(trendingStores.length > 0 || !vendorsLoaded) && <section className="animate-rise">
-            <SectionHeading title="Trending around KNUST" />
-            <div className="group relative">
-              <div ref={trendingRef} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pt-1">
-                {trendingStores.map((business) => <BusinessCard key={business.id} business={business} featured />)}
-                {!vendorsLoaded && <LoadingBusinessCards />}
-                {vendorsLoaded && vendorErr && <p className="card w-full p-5 text-sm text-red-700">{vendorErr}</p>}
-              </div>
-              {trendingStores.length > 1 && <>
-                <button type="button" aria-label="Previous trending stores" onClick={() => moveCarousel(-1)} className="absolute -left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:bg-paper group-hover:grid"><ArrowLeft size={17} /></button>
-                <button type="button" aria-label="Next trending stores" onClick={() => moveCarousel(1)} className="absolute -right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-white shadow-sm transition hover:bg-paper group-hover:grid"><ArrowRight size={17} /></button>
-              </>}
-            </div>
-          </section>}
-
-          {popularStores.length > 0 && <section>
-            <SectionHeading title="Popular businesses" />
-            <div className="grid gap-4 sm:grid-cols-2">{popularStores.map((business, index) => <div key={business.id} className="animate-rise" style={{ animationDelay: `${index * 55}ms` }}><BusinessCard business={business} /></div>)}</div>
-          </section>}
-
-          {newStores.length > 0 && <section>
-            <SectionHeading title="New storefronts" />
-            <div className="grid gap-4 sm:grid-cols-2">{newStores.map((business, index) => <div key={business.id} className="animate-rise" style={{ animationDelay: `${index * 55}ms` }}><BusinessCard business={business} /></div>)}</div>
-          </section>}
-
-          {vendorsLoaded && !vendorErr && trending.length + popular.length === 0 && <section>
-            <SectionHeading title="Popular businesses" />
-            <p className="card p-5 text-sm text-ink/60">No storefronts yet.</p>
-          </section>}
           {products && products.length > 0 && <div className="flex justify-center pt-2"><button className="btn-ghost rounded-full px-6" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>You’re all caught up <ArrowDown size={14} className="rotate-180" /></button></div>}
         </div>
-        <aside aria-label="Sponsored" className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
-          <CampusAdCarousel />
-        </aside>
       </div>
-      <section aria-label="Campus flyers" className="lg:hidden mt-6">
-        <CampusAdCarousel />
-      </section>
       {quickView && <ProductQuickView product={quickView} meta={meta} onClose={closeQuickView} />}
     </div>
   );

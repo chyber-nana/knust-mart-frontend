@@ -101,7 +101,7 @@ export default function ProductEdit() {
           {form.category === "Food & Snacks" && <MealWindow from={form.available_from} until={form.available_until} onChange={(k, v) => setForm((c) => ({ ...c, [k]: v }))} />}
           <label className="block text-sm font-semibold">Units in stock
             <input className="input mt-1 font-normal" type="number" min="0" step="1" value={form.stock} onChange={set("stock")} required />
-            <span className="text-xs font-normal text-ink/55">Units still available to order. Update this whenever you restock. At 0 the listing closes.</span>
+            <span className="text-xs font-normal text-ink/55">How many you have left. At 0 the listing closes.</span>
           </label>
           <select className="input" value={form.condition} onChange={set("condition")} required><option value="">Condition</option>{meta?.conditions.map((condition) => <option key={condition}>{condition}</option>)}</select>
           <OptionChips label="Colours available" hint="Optional." value={colors} onChange={setColors} suggestions={COLOR_SUGGESTIONS} />

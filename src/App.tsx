@@ -1,5 +1,4 @@
 import { useFlags } from "./flags";
-import AppPrompt from "./components/AppPrompt";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { CircleUserRound, Compass, MessageCircle, Plus } from "lucide-react";
@@ -17,10 +16,7 @@ import AdminNotifications from "./pages/AdminNotifications";
 import AdminAnalytics from "./pages/AdminAnalytics";
 import AdminBadges from "./pages/AdminBadges";
 import AdminUsers from "./pages/AdminUsers";
-import GuidedTour from "./components/GuidedTour";
 import Tracker from "./components/Tracker";
-import PushPrompt from "./components/PushPrompt";
-import WhatsAppPopup from "./components/WhatsAppPopup";
 import AdminShell from "./pages/AdminShell";
 import AdminDashboard from "./pages/AdminDashboard";
 import Inbox from "./pages/Inbox";
@@ -127,7 +123,6 @@ function PublicLayout() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-8 sm:py-7 lg:px-12"><div key={location.pathname} className="page-enter"><Outlet /></div></main>
-      <AppPrompt />
       <nav aria-label="Main navigation" className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-[var(--surface)] px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(28,27,23,.06)] md:static md:mx-auto md:mt-4 md:flex md:w-full md:max-w-[1600px] md:justify-center md:gap-10 md:border-0 md:bg-transparent md:px-12 md:pb-4 md:pt-0 md:shadow-none">
         <div className="mx-auto flex max-w-md items-center justify-around md:max-w-none md:justify-center md:gap-10">
           <Link to="/" className={navClass("/")}><Compass size={19} /><span>Explore</span></Link>
@@ -142,9 +137,6 @@ function PublicLayout() {
           )}
         </div>
       </nav>
-      <GuidedTour />
-      <PushPrompt />
-      <WhatsAppPopup />
     </div>
   );
 }
